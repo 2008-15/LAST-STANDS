@@ -31,6 +31,7 @@
 #weaponPanel{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);padding:8px 12px;background:#071329e8;border:1px solid #00dfff88;border-radius:9px;text-align:center;min-width:190px}
 #weaponName{font-size:13px;font-weight:900;color:#00eaff;letter-spacing:2px}
 #weaponHint{font-size:9px;color:#a9c4df;margin-top:4px}
+#powerStatus{font-size:9px;color:#ffd36b;margin-top:5px;font-weight:bold}
 #weaponBtn{background:linear-gradient(135deg,#6b4cffdd,#087da9dd);min-width:92px;min-height:48px}
 #fullscreenBtn{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:21;min-width:84px;min-height:42px;padding:8px;margin:0;font-size:9px;letter-spacing:1px;pointer-events:auto}
 @media(max-width:700px){#weaponPanel{bottom:165px;min-width:145px;padding:6px 9px}#weaponHint{display:none}}
@@ -54,14 +55,14 @@
 <div id="hud"><div class="topbar"><div class="panel"><div class="logo">LAST STAND</div><div class="small">HUMANITY'S FINAL DEFENCE</div><div class="stat">HEALTH</div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
 <div class="panel" style="text-align:right"><div class="stat">MISSION: <span id="mission">1</span>/15</div><div class="stat">SCORE: <span id="score">0</span></div><div class="stat">ENEMIES: <span id="enemies">0</span></div></div></div>
 <div id="bossBox"><div id="bossName" style="color:#ff607a;font-weight:bold;margin-bottom:7px">HEAVY UNIT</div><div class="bar" style="width:100%"><div id="bossFill" class="fill"></div></div></div>
-<div id="message"></div><div id="weaponPanel"><div id="weaponName">PISTOL</div><div id="weaponHint">1–4 / NEXT GUN</div></div><div id="missionObjective">OBJECTIVE: Eliminate hostiles</div><div id="crosshair"></div><div id="bottomInfo">W A S D: MOVE | CLICK / SPACE: SHOOT | 1-4: WEAPONS | SHIFT: DASH | P: PAUSE</div></div>
+<div id="message"></div><div id="weaponPanel"><div id="weaponName">PULSE PISTOL</div><div id="weaponHint">1–6 / NEXT GUN</div><div id="powerStatus">SKILL: FIND A DROP</div></div><div id="missionObjective">OBJECTIVE: Eliminate hostiles</div><div id="crosshair"></div><div id="bottomInfo">W A S D: MOVE | CLICK / SPACE: SHOOT | 1-6: WEAPONS | SHIFT: DASH | P: PAUSE</div></div>
 <div id="mobileControls" aria-label="Mobile game controls">
  <div id="joystickBase" aria-label="Move joystick"><div id="joystickKnob"></div></div>
  <div id="actionButtons"><button type="button" class="mobileBtn" id="pauseBtn">PAUSE</button><button type="button" class="mobileBtn" id="weaponBtn">NEXT GUN</button><button type="button" class="mobileBtn" id="rescueBtn">RESCUE</button><button type="button" class="mobileBtn" id="dashBtn">DASH</button><button type="button" class="mobileBtn" id="shootBtn">SHOOT</button></div>
 </div>
 <button type="button" class="mobileBtn" id="fullscreenBtn">FULL SCREEN</button>
 <div id="dialogueBox"><div id="dialogueSpeaker">DARIUS</div><div id="dialogueText"></div><button id="dialogueNext">CONTINUE</button></div>
-<div id="overlay"><div id="overlayContent"><h1>LAST STAND</h1><h2>PROJECT: SURVIVAL</h2><p>The city has fallen.<br>Machines control the streets.<br>You are humanity's final defence.</p><p>Complete fifteen missions across the city.<br>Survive the waves and defeat the TITAN.</p><p><b>WASD</b> — Move<br><b>CLICK / SPACE</b> — Shoot<br><b>1–4</b> — Change weapon<br><b>SHIFT</b> — Dash<br><b>P</b> — Pause<br><b>PHONE</b> — Use the joystick and touch buttons</p><button id="startButton">START NEW GAME</button><button id="continueButton" class="hidden">CONTINUE SAVED GAME</button><p id="saveNotice" class="small"></p></div></div>
+<div id="overlay"><div id="overlayContent"><h1>LAST STAND</h1><h2>PROJECT: SURVIVAL</h2><p>The city has fallen.<br>Machines control the streets.<br>You are humanity's final defence.</p><p>Complete fifteen missions across the city.<br>Survive the waves and defeat the TITAN.</p><p><b>WASD</b> — Move<br><b>CLICK / SPACE</b> — Shoot<br><b>1–6</b> — Change weapon<br><b>SHIFT</b> — Dash<br><b>P</b> — Pause<br><b>PHONE</b> — Use the joystick and touch buttons</p><button id="startButton">START NEW GAME</button><button id="continueButton" class="hidden">CONTINUE SAVED GAME</button><p id="saveNotice" class="small"></p></div></div>
 <script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script>
 <script>
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d26);scene.fog=new THREE.Fog(0x080d26,30,90);
@@ -70,6 +71,7 @@ const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-pow
 const clock=new THREE.Clock();scene.add(new THREE.HemisphereLight(0x9bcaff,0x17112e,2));const sunlight=new THREE.DirectionalLight(0xffffff,2);sunlight.position.set(10,25,15);scene.add(sunlight);
 const mat=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.55,emissive:e,emissiveIntensity:1});
 const cyan=mat(0x00eaff,0x007caa),orange=mat(0xff8438,0x6a2000),red=mat(0xff294e,0x880018),purple=mat(0x803cff,0x310077),green=mat(0x21ff9b,0x087744);
+const pickupMaterials={health:green,shield:new THREE.MeshStandardMaterial({color:0x36dfff,emissive:0x0784aa,emissiveIntensity:1}),overdrive:new THREE.MeshStandardMaterial({color:0xffae35,emissive:0xa94a00,emissiveIntensity:1})};
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat(0x141d36));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;scene.add(floor);
 const grid=new THREE.GridHelper(90,45,0x087cbb,0x263b63);grid.position.y=-.1;scene.add(grid);
 function wall(x,z,w,d){let a=new THREE.Mesh(new THREE.BoxGeometry(w,5,d),mat(0x202b4b));a.position.set(x,2.5,z);scene.add(a);let b=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),cyan);b.position.set(x,4.7,z);scene.add(b)}
@@ -79,38 +81,48 @@ building(-33,-30,14,15,12,0x26375e);building(32,-30,14,19,12,0x34285e);building(
 for(let i=0;i<12;i++){let a=i/12*Math.PI*2,x=Math.cos(a)*27,z=Math.sin(a)*27,p=new THREE.Mesh(new THREE.BoxGeometry(1,4,1),mat(0x273d69));p.position.set(x,2,z);scene.add(p);let l=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,1.1),purple);l.position.set(x,4.1,z);scene.add(l)}
 for(let i=0;i<8;i++){let r=new THREE.Mesh(new THREE.TorusGeometry(3+i%3,.035,5,40),i%2?purple:cyan);r.rotation.x=Math.PI/2;r.position.set((i%4-1.5)*15,.02,(Math.floor(i/4)-.5)*25);scene.add(r)}
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,10);
+const shieldBubble=new THREE.Mesh(new THREE.SphereGeometry(1.45,16,12),new THREE.MeshBasicMaterial({color:0x36dfff,wireframe:true,transparent:true,opacity:.38,depthWrite:false}));
+shieldBubble.position.y=1.1;shieldBubble.visible=false;player.add(shieldBubble);
+const overdriveRing=new THREE.Mesh(new THREE.TorusGeometry(1.15,.045,8,36),new THREE.MeshBasicMaterial({color:0xffae35,transparent:true,opacity:.85,depthWrite:false}));
+overdriveRing.rotation.x=Math.PI/2;overdriveRing.position.y=.08;overdriveRing.visible=false;player.add(overdriveRing);
 let mixer=null,animations=[],currentAction=null,playerRightArm=null,playerRightForeArm=null,playerRightHand=null,playerRightIndexBase=null,playerRightMiddleBase=null,shootingPose=0;
 // Keep a visible placeholder character while the local model loads.
 const fallbackBody=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.9,8),mat(0x53647f));
 fallbackBody.position.y=.9;player.add(fallbackBody);
 function playAnimation(n){if(!mixer)return;let clip=animations.find(a=>a.name.toLowerCase()===n.toLowerCase());if(!clip)return;let action=mixer.clipAction(clip);if(action===currentAction)return;if(currentAction)currentAction.fadeOut(.2);currentAction=action;action.reset().fadeIn(.2).play()}
 new THREE.GLTFLoader().load("vendor/Soldier.glb",g=>{let model=g.scene;fallbackBody.visible=false;let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());if(size.y>0)model.scale.setScalar(2.2/size.y);player.add(model);playerRightArm=model.getObjectByName("mixamorigRightArm");playerRightForeArm=model.getObjectByName("mixamorigRightForeArm");playerRightHand=model.getObjectByName("mixamorigRightHand");playerRightIndexBase=model.getObjectByName("mixamorigRightHandIndex1");playerRightMiddleBase=model.getObjectByName("mixamorigRightHandMiddle1");animations=g.animations;mixer=new THREE.AnimationMixer(model);playAnimation("Idle");buildPlayerGun()},undefined,e=>{console.error(e);showMessage("CHARACTER FAILED TO LOAD")});
-let health=100,score=0,mission=1,kills=0,requiredKills=4,running=false,paused=false,gameEnded=false,shooting=false,dashTime=0,fireCooldown=0,invulnerable=0,missionTime=0,missionSpawnClock=0;
+let health=100,score=0,mission=1,kills=0,requiredKills=4,running=false,paused=false,gameEnded=false,shooting=false,dashTime=0,fireCooldown=0,invulnerable=0,missionTime=0,missionSpawnClock=0,activePowerup=null,powerDuration=0,powerCooldown=0;
 const keys={},enemies=[],bullets=[],enemyBullets=[],pickups=[],effects=[],tracers=[];
 
-// Four selectable fictional sci-fi weapons.
+// Six selectable fictional sci-fi weapons.
 const weapons=[
- {name:"PULSE PISTOL",damage:2,rate:.34,speed:34,pellets:1,spread:0,color:0x00eaff},
- {name:"ASSAULT RIFLE",damage:1.25,rate:.105,speed:38,pellets:1,spread:.025,color:0x70ffb8},
- {name:"COMBAT SHOTGUN",damage:1.5,rate:.72,speed:29,pellets:6,spread:.16,color:0xffb347},
- {name:"RAIL SNIPER",damage:9,rate:.95,speed:58,pellets:1,spread:0,color:0xff5c9a}
+ {name:"PULSE PISTOL",damage:2,rate:.34,speed:34,pellets:1,spread:0,color:0x00eaff,sound:240},
+ {name:"ASSAULT RIFLE",damage:1.25,rate:.105,speed:38,pellets:1,spread:.025,color:0x70ffb8,sound:330},
+ {name:"COMBAT SHOTGUN",damage:1.5,rate:.72,speed:29,pellets:6,spread:.16,color:0xffb347,sound:145},
+ {name:"RAIL SNIPER",damage:9,rate:.95,speed:58,pellets:1,spread:0,color:0xff5c9a,sound:680},
+ {name:"VECTOR SMG",damage:.85,rate:.055,speed:40,pellets:1,spread:.035,color:0x72ffdb,sound:430},
+ {name:"VULCAN MINIGUN",damage:.55,rate:.04,speed:42,pellets:1,spread:.055,color:0xffb347,sound:510}
 ];
 const tracerGeometry=new THREE.BoxGeometry(.04,.04,1.1),tracerMaterials=weapons.map(w=>new THREE.MeshBasicMaterial({color:w.color,toneMapped:false}));
 const tracerForward=new THREE.Vector3(0,0,1),tracerUp=new THREE.Vector3(0,1,0);
 let weaponIndex=0;
 let playerGun=null;
-const weaponBodyLengths=[.42,.78,.7,1.05],weaponBarrelLengths=[.22,.42,.3,.62],muzzlePosition=new THREE.Vector3();
+const weaponBodyLengths=[.42,.78,.7,1.05,.62,.9],weaponBarrelLengths=[.22,.42,.3,.62,.38,.58],muzzlePosition=new THREE.Vector3();
 const gunRestQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
 const handWorldQuaternion=new THREE.Quaternion(),playerWorldQuaternion=new THREE.Quaternion(),gunAimQuaternion=new THREE.Quaternion();
-const weaponNameEl=document.getElementById("weaponName");
+const weaponNameEl=document.getElementById("weaponName"),powerStatusEl=document.getElementById("powerStatus");
+function setPowerupVisuals(){shieldBubble.visible=activePowerup==="shield";overdriveRing.visible=activePowerup==="overdrive"}
+function updatePowerStatus(){powerStatusEl.textContent=activePowerup?`${activePowerup==="shield"?"SHIELD":"OVERDRIVE"}: ${Math.ceil(powerDuration)}s`:powerCooldown>0?`COOLDOWN: ${Math.ceil(powerCooldown)}s`:"SKILL: FIND A DROP"}
+function activatePowerup(type){if(powerCooldown>0||!["shield","overdrive"].includes(type))return false;activePowerup=type;powerDuration=7;powerCooldown=25;setPowerupVisuals();updatePowerStatus();showMessage(type==="shield"?"SHIELD ONLINE — 7 SECONDS":"OVERDRIVE ONLINE — 7 SECONDS");sound(type==="shield"?520:760,.2,"triangle");return true}
+function updatePowerupTimers(dt){if(powerCooldown>0)powerCooldown=Math.max(0,powerCooldown-dt);if(powerDuration>0){powerDuration=Math.max(0,powerDuration-dt);if(powerDuration===0){activePowerup=null;setPowerupVisuals()}}updatePowerStatus()}
 function buildPlayerGun(){
  if(playerGun)playerGun.parent.remove(playerGun);
  playerGun=new THREE.Group();
  const metalGun=new THREE.MeshStandardMaterial({color:0x26354d,metalness:.8,roughness:.3});
  const trimGun=new THREE.MeshStandardMaterial({color:weapons[weaponIndex].color,emissive:weapons[weaponIndex].color,emissiveIntensity:.65,metalness:.4});
  const bodyLength=weaponBodyLengths[weaponIndex];
- const bodyWidth=[.16,.16,.25,.14][weaponIndex];
- const bodyHeight=[.16,.18,.22,.16][weaponIndex];
+ const bodyWidth=[.16,.16,.25,.14,.15,.22][weaponIndex];
+ const bodyHeight=[.16,.18,.22,.16,.17,.22][weaponIndex];
  const body=new THREE.Mesh(new THREE.BoxGeometry(bodyWidth,bodyHeight,bodyLength),metalGun);
  body.position.z=-bodyLength*.35;
  playerGun.add(body);
@@ -122,6 +134,7 @@ function buildPlayerGun(){
  grip.position.set(0,-.16,-.03);
  grip.rotation.x=-.18;
  playerGun.add(grip);
+ if(weaponIndex===5){for(let i=0;i<4;i++){const angle=i*Math.PI/2,miniBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.022,.028,.52,6),trimGun);miniBarrel.rotation.x=Math.PI/2;miniBarrel.position.set(Math.cos(angle)*.065,.015+Math.sin(angle)*.065,-bodyLength*.78);playerGun.add(miniBarrel)}}
  if(weaponIndex===3){
   const scope=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.28,10),trimGun);
   scope.rotation.x=Math.PI/2;
@@ -255,7 +268,7 @@ dialogueNext.onclick=()=>{
 };
 function saveGame(){
   const data={
-    version:3,mission,score,health,weaponIndex,
+    version:4,mission,score,health,weaponIndex,activePowerup,powerDuration,powerCooldown,
     player:{x:player.position.x,z:player.position.z,rotation:player.rotation.y},
     kills,rescuedCount,rescueRequired,missionTime,missionSpawnClock,
     enemies:enemies.map(e=>({x:e.group.position.x,z:e.group.position.z,hp:e.hp,boss:e.boss,maxHp:e.maxHp,speed:e.speed}))
@@ -265,11 +278,16 @@ function saveGame(){
 function readSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function restoreGame(data){
-  if(!data||![2,3].includes(data.version)||!data.player||!Number.isFinite(Number(data.mission)))return false;
+  if(!data||![2,3,4].includes(data.version)||!data.player||!Number.isFinite(Number(data.mission)))return false;
   const savedMission=Number(data.mission),migratedMission=data.version===2&&savedMission===10?15:savedMission;
   mission=Math.max(1,Math.min(missions.length,Math.floor(migratedMission)||1));score=Number(data.score)||0;
   health=Math.max(1,Math.min(100,Number(data.health)||100));
-  weaponIndex=Math.max(0,Math.min(3,Number(data.weaponIndex)||0));
+  weaponIndex=Math.max(0,Math.min(weapons.length-1,Number(data.weaponIndex)||0));
+  activePowerup=data.version===4&&["shield","overdrive"].includes(data.activePowerup)?data.activePowerup:null;
+  powerDuration=activePowerup?Math.max(0,Number(data.powerDuration)||0):0;
+  powerCooldown=data.version===4?Math.max(0,Number(data.powerCooldown)||0):0;
+  if(powerDuration===0)activePowerup=null;
+  setPowerupVisuals();updatePowerStatus();
   player.position.set(Number.isFinite(Number(data.player?.x))?Number(data.player.x):0,0,Number.isFinite(Number(data.player?.z))?Number(data.player.z):10);
   player.rotation.y=Number.isFinite(Number(data.player?.rotation))?Number(data.player.rotation):0;
   kills=Number(data.kills)||0;rescuedCount=Number(data.rescuedCount)||0;
@@ -293,7 +311,7 @@ function restoreGame(data){
 }
 function beginNewGame(){
   try {
-    clearSave();mission=1;score=0;health=100;weaponIndex=0;kills=0;rescuedCount=0;
+    clearSave();mission=1;score=0;health=100;weaponIndex=0;kills=0;rescuedCount=0;activePowerup=null;powerDuration=0;powerCooldown=0;setPowerupVisuals();updatePowerStatus();
     player.position.set(0,0,10);buildPlayerGun();
     overlay.classList.add("hidden");
     running=true;paused=false;
@@ -388,7 +406,7 @@ function shoot(){
  if(!running||paused||gameEnded||fireCooldown>0)return;
  shootingPose=1;
  const gun=weapons[weaponIndex];
- fireCooldown=gun.rate;
+ fireCooldown=gun.rate*(activePowerup==="overdrive"?0.55:1);
  muzzlePosition.set(0,.015,-weaponBodyLengths[weaponIndex]*.78-weaponBarrelLengths[weaponIndex]/2);
  playerGun.updateWorldMatrix(true,false);
  const origin=playerGun.localToWorld(muzzlePosition);
@@ -399,15 +417,15 @@ function shoot(){
   createBullet(origin,dir,false,gun.damage,gun.color,gun.speed);
  }
  spawnWeaponTracers(origin,base,gun);
- sound(weaponIndex===3?680:weaponIndex===2?145:weaponIndex===1?330:240,.07,"square");
+ sound(gun.sound,.07,"square");
 }
-function damageEnemy(e,d){e.hp-=d;if(e.boss)bossFill.style.width=Math.max(0,e.hp/e.maxHp*100)+"%";if(e.hp<=0){let p=e.group.position.clone();scene.remove(e.group);enemies.splice(enemies.indexOf(e),1);score+=e.boss?1000:100;kills++;updateHUD();if(!e.boss){if(Math.random()<.25)spawnPickup(p)}else{bossBox.style.display="none";if(mission===missions.length){finishGame(true);return}else{showMessage("HEAVY UNIT DESTROYED");}}sound(100,.2,"sawtooth")}}
-function spawnPickup(p){let m=new THREE.Mesh(new THREE.OctahedronGeometry(.55),green);m.position.set(p.x,.8,p.z);scene.add(m);pickups.push(m)}
+function damageEnemy(e,d){e.hp-=d;if(e.boss)bossFill.style.width=Math.max(0,e.hp/e.maxHp*100)+"%";if(e.hp<=0){let p=e.group.position.clone();scene.remove(e.group);enemies.splice(enemies.indexOf(e),1);score+=e.boss?1000:100;kills++;updateHUD();if(!e.boss){if(Math.random()<.25)spawnPickup(p,"health");if(Math.random()<.16)spawnPickup(p,Math.random()<.5?"shield":"overdrive")}else{bossBox.style.display="none";if(mission===missions.length){finishGame(true);return}else{showMessage("HEAVY UNIT DESTROYED");spawnPickup(p,Math.random()<.5?"shield":"overdrive")}}sound(100,.2,"sawtooth")}}
+function spawnPickup(p,type="health"){const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.55),pickupMaterials[type]);mesh.position.set(p.x+(type==="health"?0:(Math.random()-.5)*.8),.8,p.z+(type==="health"?0:(Math.random()-.5)*.8));scene.add(mesh);pickups.push({mesh,type})}
 function clearCivilians(){for(const c of civilians)scene.remove(c.group);civilians.length=0;rescueTarget=null;rescueProgress=0;rescueBtn.style.display="none";rescuing=false}
 function spawnCivilians(){clearCivilians();const spots=[[-19,12],[18,-7],[5,29],[-8,-20]],colors=[0x36b8ff,0xffb34d,0x9b83ff];for(let i=0;i<rescueRequired;i++){const group=new THREE.Group();const shirt=new THREE.MeshStandardMaterial({color:colors[i%colors.length]});const skin=new THREE.MeshStandardMaterial({color:0xc98d68});const dark=mat(0x263047);part(group,new THREE.CylinderGeometry(.18,.22,.72,8),shirt,0,.92,0);part(group,new THREE.SphereGeometry(.2,10,8),skin,0,1.42,0);part(group,new THREE.BoxGeometry(.14,.55,.16),dark,-.12,.28,0);part(group,new THREE.BoxGeometry(.14,.55,.16),dark,.12,.28,0);part(group,new THREE.BoxGeometry(.12,.5,.13),shirt,-.25,.98,0).rotation.z=-.25;part(group,new THREE.BoxGeometry(.12,.5,.13),shirt,.25,.98,0).rotation.z=.25;const marker=new THREE.Mesh(new THREE.TorusGeometry(.55,.045,6,20),green);marker.rotation.x=Math.PI/2;marker.position.y=.08;group.add(marker);group.position.set(spots[i%spots.length][0],0,spots[i%spots.length][1]);scene.add(group);civilians.push({group,rescued:false})}}
 function updateRescue(dt){if(missions[mission-1].type!=="rescue")return;let nearest=null,nearestDist=Infinity;for(const c of civilians){if(c.rescued)continue;const d=c.group.position.distanceTo(player.position);if(d<3.2&&d<nearestDist){nearest=c;nearestDist=d}}rescueTarget=nearest;rescueBtn.style.display=nearest?"block":"none";if(!nearest){rescueProgress=0;return}if(rescuing||keys.e){rescueProgress+=dt;if(rescueProgress>=1.25){nearest.rescued=true;scene.remove(nearest.group);rescuedCount++;score+=150;rescueProgress=0;rescuing=false;keys.e=false;showMessage("CIVILIAN RESCUED!");sound(720,.25);updateHUD();saveGame()}}else rescueProgress=0;const hint=nearest?`Hold E / RESCUE to help civilian (${Math.floor(rescueProgress/1.25*100)}%)`:`Rescued ${rescuedCount}/${rescueRequired} civilians`;document.getElementById("missionObjective").textContent=`OBJECTIVE: Rescue ${rescuedCount}/${rescueRequired} civilians. ${hint}`}
 
-function collectPickup(p){health=Math.min(100,health+25);scene.remove(p);pickups.splice(pickups.indexOf(p),1);sound(650,.3);showMessage("ENERGY RESTORED");updateHUD()}
+function collectPickup(p){if(p.type!=="health"&&!activatePowerup(p.type))return;scene.remove(p.mesh);pickups.splice(pickups.indexOf(p),1);if(p.type==="health"){health=Math.min(100,health+25);sound(650,.3);showMessage("ENERGY RESTORED");updateHUD()}else saveGame()}
 function explosion(p){let m=new THREE.Mesh(new THREE.SphereGeometry(.3,8,8),orange);m.position.copy(p);scene.add(m);effects.push({mesh:m,life:.3})}
 function startMission(){
  const m=missions[mission-1];kills=0;rescuedCount=0;rescueProgress=0;rescuing=false;rescueRequired=m.rescues||3;clearCivilians();missionTime=m.time||0;missionSpawnClock=0;missionText.textContent=mission;
@@ -426,10 +444,10 @@ function checkMission(){
  if(complete){if(mission>=missions.length){finishGame(true);return}health=Math.min(100,health+20);mission++;showMessage("MISSION COMPLETE — +20 HEALTH");setTimeout(()=>{if(!gameEnded){runDialogue(storyLines[mission]||[],()=>{startMission();saveGame()})}},1800)}
 }
 function finishGame(won){running=false;paused=false;gameEnded=true;shooting=false;rescuing=false;resetJoystick();stopMusic();clearSave();overlay.classList.remove("hidden");overlayContent.innerHTML=won?`<h1>VICTORY</h1><h2>HUMANITY SURVIVES</h2><p>You defeated the machines and saved the city.</p><p>FINAL SCORE: <b>${score}</b></p><button id="restartButton">PLAY AGAIN</button>`:`<h1>GAME OVER</h1><h2>MISSION FAILED</h2><p>The machines have taken control.</p><p>FINAL SCORE: <b>${score}</b></p><button id="restartButton">TRY AGAIN</button>`;document.getElementById("restartButton").onclick=()=>location.reload()}
-function damagePlayer(a){if(invulnerable>0||gameEnded)return;health-=a;invulnerable=.7;updateHUD();sound(90,.2,"sawtooth");if(health<=0){health=0;updateHUD();saveGame();finishGame(false)}}
+function damagePlayer(a){if(invulnerable>0||gameEnded||activePowerup==="shield")return;health-=a;invulnerable=.7;updateHUD();sound(90,.2,"sawtooth");if(health<=0){health=0;updateHUD();saveGame();finishGame(false)}}
 
 /* Controls */
-window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();shooting=true}if(e.key.toLowerCase()==="p"&&running&&!gameEnded){paused=!paused;showMessage(paused?"PAUSED":"RESUMED")}if(e.key.toLowerCase()==="e")rescuing=true;if(e.key==="Shift"&&dashTime<=0)dashTime=.25;if(["1","2","3","4"].includes(e.key)&&running&&!paused)selectWeapon(Number(e.key)-1)});
+window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();shooting=true}if(e.key.toLowerCase()==="p"&&running&&!gameEnded){paused=!paused;showMessage(paused?"PAUSED":"RESUMED")}if(e.key.toLowerCase()==="e")rescuing=true;if(e.key==="Shift"&&dashTime<=0)dashTime=.25;if(["1","2","3","4","5","6"].includes(e.key)&&running&&!paused)selectWeapon(Number(e.key)-1)});
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==="e")rescuing=false;if(e.code==="Space")shooting=false});
 window.addEventListener("mousedown",e=>{if(e.button===0&&running&&!paused)shooting=true});window.addEventListener("mouseup",e=>{if(e.button===0)shooting=false});window.addEventListener("blur",()=>{shooting=false;resetJoystick()});
 const startButton=document.getElementById("startButton"),continueButton=document.getElementById("continueButton");
@@ -450,11 +468,11 @@ function movePlayer(dt){let x=mobileMove.x,z=mobileMove.y;if(keys.w||keys.arrowu
 function updateEnemies(dt){for(let e of [...enemies]){let p=e.group.position;e.walkTime+=dt*(e.speed*2);let swing=Math.sin(e.walkTime)*.35;e.legs[0].rotation.x=swing;e.legs[1].rotation.x=-swing;e.arms[0].rotation.x=-swing*.7;e.arms[1].rotation.x=swing*.7;e.core.scale.setScalar(1+Math.sin(clock.elapsedTime*5)*.12);let dir=player.position.clone().sub(p);dir.y=0;let d=dir.length();if(d>.01){dir.normalize();e.group.rotation.y=Math.atan2(dir.x,dir.z);if(d>4)p.addScaledVector(dir,e.speed*dt)}e.shootTimer-=dt;if(e.shootTimer<=0&&d<30){e.shootTimer=e.boss?1.1:2.2;let origin=p.clone();origin.y=1.1*(e.boss?2.4:1);let aim=player.position.clone();aim.y=1.1;createBullet(origin,aim.sub(origin).normalize(),true)}if(d<1.6)damagePlayer(e.boss?18:8)}}
 function updateBullets(dt){for(let b of [...bullets]){b.life-=dt;b.mesh.position.addScaledVector(b.velocity,dt);let hit=false;for(let e of [...enemies]){let t=e.group.position.clone();t.y+=e.boss?2:1;if(b.mesh.position.distanceTo(t)<(e.boss?3:1.2)){damageEnemy(e,b.damage);explosion(b.mesh.position);hit=true;break}}if(b.life<=0||hit){scene.remove(b.mesh);bullets.splice(bullets.indexOf(b),1)}}for(let b of [...enemyBullets]){b.life-=dt;b.mesh.position.addScaledVector(b.velocity,dt);let t=player.position.clone();t.y+=1;if(b.mesh.position.distanceTo(t)<1.2){damagePlayer(b.damage);b.life=0}if(b.life<=0){scene.remove(b.mesh);enemyBullets.splice(enemyBullets.indexOf(b),1)}}}
 function updateTracers(dt){for(const t of [...tracers]){t.life-=dt;t.mesh.position.addScaledVector(t.velocity,dt);if(t.life<=0){scene.remove(t.mesh);tracers.splice(tracers.indexOf(t),1)}}}
-function updatePickups(dt){for(let p of [...pickups]){p.rotation.y+=dt*2;p.position.y=.8+Math.sin(clock.elapsedTime*3)*.2;if(p.position.distanceTo(player.position)<2)collectPickup(p)}for(let e of [...effects]){e.life-=dt;e.mesh.scale.multiplyScalar(1+dt*5);if(e.life<=0){scene.remove(e.mesh);effects.splice(effects.indexOf(e),1)}}}
+function updatePickups(dt){for(let p of [...pickups]){p.mesh.rotation.y+=dt*2;p.mesh.position.y=.8+Math.sin(clock.elapsedTime*3)*.2;if(p.mesh.position.distanceTo(player.position)<2&&(p.type==="health"||powerCooldown<=0))collectPickup(p)}for(let e of [...effects]){e.life-=dt;e.mesh.scale.multiplyScalar(1+dt*5);if(e.life<=0){scene.remove(e.mesh);effects.splice(effects.indexOf(e),1)}}}
 function updateCamera(dt){let desired=player.position.clone().add(new THREE.Vector3(0,6,10));camera.position.lerp(desired,Math.min(1,dt*5));let look=player.position.clone();look.y+=1.5;camera.lookAt(look)}
 const shootingAxis=new THREE.Vector3(1,0,0),rightArmShotOffset=new THREE.Quaternion(),rightForeArmShotOffset=new THREE.Quaternion(),palmWorldPosition=new THREE.Vector3(),palmMiddlePosition=new THREE.Vector3(),palmLocalPosition=new THREE.Vector3(),gripOffset=new THREE.Vector3();
 function applyShootingPose(dt){shootingPose=shooting?1:Math.max(0,shootingPose-dt*3.5);if(!playerRightArm||!playerRightForeArm||!playerRightHand||!playerRightIndexBase||!playerRightMiddleBase||!playerGun)return;rightArmShotOffset.setFromAxisAngle(shootingAxis,1.15*shootingPose);rightForeArmShotOffset.setFromAxisAngle(shootingAxis,.75*shootingPose);playerRightArm.quaternion.multiply(rightArmShotOffset);playerRightForeArm.quaternion.multiply(rightForeArmShotOffset);playerRightHand.getWorldQuaternion(handWorldQuaternion).invert();player.getWorldQuaternion(playerWorldQuaternion);gunAimQuaternion.multiplyQuaternions(handWorldQuaternion,playerWorldQuaternion);playerGun.quaternion.slerpQuaternions(gunRestQuaternion,gunAimQuaternion,shootingPose);playerRightIndexBase.getWorldPosition(palmWorldPosition);palmWorldPosition.add(playerRightMiddleBase.getWorldPosition(palmMiddlePosition)).multiplyScalar(.5);playerRightHand.worldToLocal(palmLocalPosition.copy(palmWorldPosition));gripOffset.copy(playerGun.children[2].position).multiply(playerGun.scale).applyQuaternion(playerGun.quaternion);playerGun.position.copy(palmLocalPosition.sub(gripOffset))}
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(mixer)mixer.update(dt);applyShootingPose(dt);if(running&&!paused&&!gameEnded){if(fireCooldown>0)fireCooldown-=dt;if(invulnerable>0)invulnerable-=dt;movePlayer(dt);updateEnemies(dt);updateBullets(dt);updateTracers(dt);if(shooting)shoot();updatePickups(dt);updateCamera(dt);const currentMission=missions[mission-1];if(currentMission.type==="rescue")updateRescue(dt);
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(mixer)mixer.update(dt);applyShootingPose(dt);if(running&&!paused&&!gameEnded){if(fireCooldown>0)fireCooldown-=dt;if(invulnerable>0)invulnerable-=dt;updatePowerupTimers(dt);movePlayer(dt);updateEnemies(dt);updateBullets(dt);updateTracers(dt);if(shooting)shoot();updatePickups(dt);updateCamera(dt);const currentMission=missions[mission-1];if(currentMission.type==="rescue")updateRescue(dt);
  if(currentMission.type==="survive"){
    missionTime=Math.max(0,missionTime-dt);missionSpawnClock-=dt;
    document.getElementById("missionObjective").textContent="OBJECTIVE: Survive "+Math.ceil(missionTime)+" seconds";
