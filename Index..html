@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PROJECT: LAST STAND</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{overflow:hidden;background:#050817;color:white;font-family:Arial}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}.panel{background:#071329df;border:1px solid #00dfff88;padding:12px 15px;border-radius:9px}
+.topbar{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between}.logo{font-size:20px;font-weight:900;letter-spacing:3px;color:#00eaff}
+.small{font-size:10px;color:#9db8d5;margin-top:4px}.stat{font-size:13px;margin-top:7px}.bar{height:9px;width:180px;background:#27324b;border-radius:20px;overflow:hidden;margin-top:6px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#00cfff,#00ff9d)}#healthFill{background:linear-gradient(90deg,#ff315c,#ffb347)}
+#bossBox{position:absolute;top:105px;left:50%;transform:translateX(-50%);width:270px;text-align:center;display:none}#bossFill{background:linear-gradient(90deg,#ff1744,#ff9a00)}
+#message{position:absolute;top:40%;width:100%;text-align:center;font-size:30px;font-weight:900;letter-spacing:3px;color:#00eaff;text-shadow:0 0 20px #00cfff;opacity:0;transition:opacity .3s}
+#crosshair{position:absolute;left:50%;top:50%;width:17px;height:17px;border:2px solid #00eaff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 12px #00eaff}
+#missionObjective{position:absolute;left:15px;top:118px;padding:9px 12px;background:#071329df;border:1px solid #00dfff66;border-radius:8px;font-size:12px;color:#d9efff;max-width:260px}#bottomInfo{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#071329df;border:1px solid #00dfff66;border-radius:8px;font-size:11px;white-space:nowrap}
+#overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#102d55,#030817 75%)}
+#overlayContent{width:min(90%,620px);padding:35px 25px;background:#071329ed;border:1px solid #00dfff88;border-radius:17px;box-shadow:0 0 55px #008cff33}
+#overlay h1{font-size:clamp(35px,8vw,65px);color:#00eaff;letter-spacing:4px;text-shadow:0 0 25px #007bff}#overlay h2{color:#ff923d;font-size:14px;letter-spacing:5px;margin:12px 0 22px}
+#overlay p{font-size:14px;line-height:1.8;color:#c6d9ed;margin:12px 0}button{background:linear-gradient(100deg,#00baff,#6655ff);color:white;border:0;padding:15px 35px;font-weight:bold;letter-spacing:2px;border-radius:7px;margin-top:18px;cursor:pointer}.hidden{display:none!important}
+#dialogueBox{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(92%,650px);z-index:30;background:#061329f5;border:1px solid #00dfff;border-radius:12px;padding:18px 20px;box-shadow:0 0 35px #007bff55;display:none}
+#dialogueSpeaker{font-size:11px;letter-spacing:3px;color:#00eaff;font-weight:900;margin-bottom:8px}
+#dialogueText{font-size:14px;line-height:1.65;color:#e4f2ff;min-height:48px}
+#dialogueNext{float:right;padding:11px 22px;margin-top:10px}
+@media(max-width:600px){.topbar{top:7px;left:7px;right:7px}.panel{padding:8px}.bar{width:110px}.logo{font-size:13px}#bottomInfo{font-size:9px}}
+/* Mobile touch controls */
+#mobileControls{display:none;position:fixed;inset:0;z-index:10;pointer-events:none;touch-action:none}
+#joystickBase{position:absolute;left:22px;bottom:24px;width:132px;height:132px;border:2px solid #00dfff99;border-radius:50%;background:#07132999;pointer-events:auto;touch-action:none;box-shadow:0 0 18px #00cfff33}
+#joystickKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(135deg,#00dfff,#6555ff);border:2px solid #d9faff;box-shadow:0 0 15px #00dfff88}
+#actionButtons{position:absolute;right:18px;bottom:27px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:auto}
+.mobileBtn{min-width:76px;min-height:58px;padding:10px 14px;margin:0;border:2px solid #00dfffaa;border-radius:14px;background:#071329dd;color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;touch-action:none;user-select:none;-webkit-user-select:none}
+#shootBtn{min-width:92px;min-height:74px;background:linear-gradient(135deg,#e52d55dd,#8b173ddd)}
+#rescueBtn{background:linear-gradient(135deg,#18a96bdd,#087c67dd);display:none}
+#dashBtn{background:linear-gradient(135deg,#00a9d8dd,#5140cddd)}
+#pauseBtn{min-width:58px;min-height:46px}
+#weaponPanel{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);padding:8px 12px;background:#071329e8;border:1px solid #00dfff88;border-radius:9px;text-align:center;min-width:190px}
+#weaponName{font-size:13px;font-weight:900;color:#00eaff;letter-spacing:2px}
+#weaponHint{font-size:9px;color:#a9c4df;margin-top:4px}
+#weaponBtn{background:linear-gradient(135deg,#6b4cffdd,#087da9dd);min-width:92px;min-height:48px}
+@media(max-width:700px){#weaponPanel{bottom:165px;min-width:145px;padding:6px 9px}#weaponHint{display:none}}
+@media(max-width:380px){#weaponPanel{bottom:145px}}
+@media (pointer:coarse),(max-width:700px){#mobileControls{display:block}#bottomInfo{display:none}#missionObjective{top:105px;left:7px;max-width:190px;font-size:10px}}
+@media(max-width:380px){#joystickBase{width:112px;height:112px;left:12px;bottom:18px}#joystickKnob{width:48px;height:48px}#actionButtons{right:10px;bottom:20px;gap:8px}.mobileBtn{min-width:68px;min-height:52px}#shootBtn{min-width:82px;min-height:66px}}
+</style></head><body>
+<div id="hud"><div class="topbar"><div class="panel"><div class="logo">LAST STAND</div><div class="small">HUMANITY'S FINAL DEFENCE</div><div class="stat">HEALTH</div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
+<div class="panel" style="text-align:right"><div class="stat">MISSION: <span id="mission">1</span>/10</div><div class="stat">SCORE: <span id="score">0</span></div><div class="stat">ENEMIES: <span id="enemies">0</span></div></div></div>
+<div id="bossBox"><div style="color:#ff607a;font-weight:bold;margin-bottom:7px">TITAN ROBOT</div><div class="bar" style="width:100%"><div id="bossFill" class="fill"></div></div></div>
+<div id="message"></div><div id="weaponPanel"><div id="weaponName">PISTOL</div><div id="weaponHint">1–4 / NEXT GUN</div></div><div id="missionObjective">OBJECTIVE: Eliminate hostiles</div><div id="crosshair"></div><div id="bottomInfo">W A S D: MOVE | CLICK / SPACE: SHOOT | 1-4: WEAPONS | SHIFT: DASH | P: PAUSE</div></div>
+<div id="mobileControls" aria-label="Mobile game controls">
+ <div id="joystickBase" aria-label="Move joystick"><div id="joystickKnob"></div></div>
+ <div id="actionButtons"><button type="button" class="mobileBtn" id="pauseBtn">PAUSE</button><button type="button" class="mobileBtn" id="weaponBtn">NEXT GUN</button><button type="button" class="mobileBtn" id="rescueBtn">RESCUE</button><button type="button" class="mobileBtn" id="dashBtn">DASH</button><button type="button" class="mobileBtn" id="shootBtn">SHOOT</button></div>
+</div>
+<div id="dialogueBox"><div id="dialogueSpeaker">DARIUS</div><div id="dialogueText"></div><button id="dialogueNext">CONTINUE</button></div>\n<div id="overlay"><div id="overlayContent"><h1>LAST STAND</h1><h2>PROJECT: SURVIVAL</h2><p>The city has fallen.<br>Machines control the streets.<br>You are humanity's final defence.</p><p>Complete ten missions across the city.<br>Survive the waves and defeat the TITAN.</p><p><b>WASD</b> — Move<br><b>CLICK / SPACE</b> — Shoot<br><b>1–4</b> — Change weapon<br><b>SHIFT</b> — Dash<br><b>P</b> — Pause<br><b>PHONE</b> — Use the joystick and touch buttons</p><button id="startButton">START NEW GAME</button><button id="continueButton" class="hidden">CONTINUE SAVED GAME</button><p id="saveNotice" class="small"></p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d26);scene.fog=new THREE.Fog(0x080d26,30,90);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"low-power"});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputEncoding=THREE.sRGBEncoding;document.body.appendChild(renderer.domElement);
+const clock=new THREE.Clock();scene.add(new THREE.HemisphereLight(0x9bcaff,0x17112e,2));const sunlight=new THREE.DirectionalLight(0xffffff,2);sunlight.position.set(10,25,15);scene.add(sunlight);
+const mat=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.55,emissive:e,emissiveIntensity:1});
+const cyan=mat(0x00eaff,0x007caa),orange=mat(0xff8438,0x6a2000),red=mat(0xff294e,0x880018),purple=mat(0x803cff,0x310077),green=mat(0x21ff9b,0x087744);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(90,90),mat(0x141d36));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;scene.add(floor);
+const grid=new THREE.GridHelper(90,45,0x087cbb,0x263b63);grid.position.y=-.1;scene.add(grid);
+function wall(x,z,w,d){let a=new THREE.Mesh(new THREE.BoxGeometry(w,5,d),mat(0x202b4b));a.position.set(x,2.5,z);scene.add(a);let b=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),cyan);b.position.set(x,4.7,z);scene.add(b)}
+wall(0,-43,88,1);wall(0,43,88,1);wall(-43,0,1,88);wall(43,0,1,88);
+function building(x,z,w,h,d,c){let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));b.position.set(x,h/2-.1,z);scene.add(b);for(let y=2;y<h-1;y+=3){let win=new THREE.Mesh(new THREE.BoxGeometry(w*.65,.25,.12),cyan);win.position.set(x,y,z+d/2+.07);scene.add(win)}}
+building(-33,-30,14,15,12,0x26375e);building(32,-30,14,19,12,0x34285e);building(-33,30,14,12,12,0x1d4562);building(33,30,14,16,12,0x4b2a60);
+for(let i=0;i<12;i++){let a=i/12*Math.PI*2,x=Math.cos(a)*27,z=Math.sin(a)*27,p=new THREE.Mesh(new THREE.BoxGeometry(1,4,1),mat(0x273d69));p.position.set(x,2,z);scene.add(p);let l=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,1.1),purple);l.position.set(x,4.1,z);scene.add(l)}
+for(let i=0;i<8;i++){let r=new THREE.Mesh(new THREE.TorusGeometry(3+i%3,.035,5,40),i%2?purple:cyan);r.rotation.x=Math.PI/2;r.position.set((i%4-1.5)*15,.02,(Math.floor(i/4)-.5)*25);scene.add(r)}
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,10);
+let mixer=null,animations=[],currentAction=null;
+// Keep a visible placeholder character while the external GLB model loads.
+const fallbackBody=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,4,8),mat(0x53647f));
+fallbackBody.position.y=.9;player.add(fallbackBody);
+function playAnimation(n){if(!mixer)return;let clip=animations.find(a=>a.name.toLowerCase()===n.toLowerCase());if(!clip)return;let action=mixer.clipAction(clip);if(action===currentAction)return;if(currentAction)currentAction.fadeOut(.2);currentAction=action;action.reset().fadeIn(.2).play()}
+new THREE.GLTFLoader().load("https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb",g=>{let model=g.scene;fallbackBody.visible=false;let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());if(size.y>0)model.scale.setScalar(2.2/size.y);model.rotation.y=Math.PI;player.add(model);animations=g.animations;mixer=new THREE.AnimationMixer(model);playAnimation("Idle")},undefined,e=>{console.error(e);showMessage("CHARACTER FAILED TO LOAD")});
+let health=100,score=0,mission=1,kills=0,requiredKills=4,running=false,paused=false,gameEnded=false,shooting=false,dashTime=0,fireCooldown=0,invulnerable=0,missionTime=0,missionSpawnClock=0;
+const keys={},enemies=[],bullets=[],enemyBullets=[],pickups=[],effects=[];
+
+// Four selectable fictional sci-fi weapons.
+const weapons=[
+ {name:"PULSE PISTOL",damage:2,rate:.34,speed:34,pellets:1,spread:0,color:0x00eaff},
+ {name:"ASSAULT RIFLE",damage:1.25,rate:.105,speed:38,pellets:1,spread:.025,color:0x70ffb8},
+ {name:"COMBAT SHOTGUN",damage:1.5,rate:.72,speed:29,pellets:6,spread:.16,color:0xffb347},
+ {name:"RAIL SNIPER",damage:9,rate:.95,speed:58,pellets:1,spread:0,color:0xff5c9a}
+];
+let weaponIndex=0;
+let playerGun=null;
+const weaponNameEl=document.getElementById("weaponName");
+function buildPlayerGun(){
+ if(playerGun)player.remove(playerGun);
+ playerGun=new THREE.Group();
+ const metalGun=new THREE.MeshStandardMaterial({color:0x26354d,metalness:.8,roughness:.3});
+ const trimGun=new THREE.MeshStandardMaterial({color:weapons[weaponIndex].color,emissive:weapons[weaponIndex].color,emissiveIntensity:.65,metalness:.4});
+ const bodyLength=[.42,.78,.7,1.05][weaponIndex];
+ const bodyWidth=[.16,.16,.25,.14][weaponIndex];
+ const bodyHeight=[.16,.18,.22,.16][weaponIndex];
+ const body=new THREE.Mesh(new THREE.BoxGeometry(bodyWidth,bodyHeight,bodyLength),metalGun);
+ body.position.z=-bodyLength*.35;
+ playerGun.add(body);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,[.22,.42,.3,.62][weaponIndex],8),trimGun);
+ barrel.rotation.x=Math.PI/2;
+ barrel.position.set(0,.015,-bodyLength*.78);
+ playerGun.add(barrel);
+ const grip=new THREE.Mesh(new THREE.BoxGeometry(.11,.24,.13),metalGun);
+ grip.position.set(0,-.16,-.03);
+ grip.rotation.x=-.18;
+ playerGun.add(grip);
+ if(weaponIndex===3){
+  const scope=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.28,10),trimGun);
+  scope.rotation.x=Math.PI/2;
+  scope.position.set(0,.13,-.22);
+  playerGun.add(scope);
+ }
+ if(weaponIndex===2){
+  const pump=new THREE.Mesh(new THREE.BoxGeometry(.2,.09,.25),trimGun);
+  pump.position.set(0,-.1,-.35);
+  playerGun.add(pump);
+ }
+ playerGun.position.set(.42,1.35,-.35);
+ player.add(playerGun);
+ weaponNameEl.textContent=weapons[weaponIndex].name;
+}
+function selectWeapon(index){
+ weaponIndex=(index+weapons.length)%weapons.length;
+ buildPlayerGun();
+ showMessage(weapons[weaponIndex].name);saveGame();
+}
+function nextWeapon(){selectWeapon(weaponIndex+1);}
+buildPlayerGun();
+// Virtual joystick state and touch-button controls for phones/tablets.
+const mobileMove={x:0,y:0};let joystickPointer=null,shootPointer=null;
+const joystickBase=document.getElementById("joystickBase"),joystickKnob=document.getElementById("joystickKnob"),shootBtn=document.getElementById("shootBtn"),dashBtn=document.getElementById("dashBtn"),pauseBtn=document.getElementById("pauseBtn"),rescueBtn=document.getElementById("rescueBtn");
+let rescuing=false,rescueTarget=null,rescueProgress=0,rescuedCount=0,rescueRequired=3;const civilians=[];
+function resetJoystick(){mobileMove.x=0;mobileMove.y=0;joystickPointer=null;joystickKnob.style.transform="translate(-50%,-50%)"}
+joystickBase.addEventListener("pointerdown",e=>{if(!running||paused||gameEnded)return;e.preventDefault();joystickPointer=e.pointerId;joystickBase.setPointerCapture(e.pointerId);updateJoystick(e)});
+joystickBase.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer){e.preventDefault();updateJoystick(e)}});
+function updateJoystick(e){const r=joystickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}mobileMove.x=dx/max;mobileMove.y=dy/max;joystickKnob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`}
+function releaseJoystick(e){if(e.pointerId===joystickPointer)resetJoystick()}
+joystickBase.addEventListener("pointerup",releaseJoystick);joystickBase.addEventListener("pointercancel",releaseJoystick);joystickBase.addEventListener("lostpointercapture",()=>{if(joystickPointer!==null)resetJoystick()});
+shootBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(!running||paused||gameEnded)return;shootPointer=e.pointerId;shootBtn.setPointerCapture(e.pointerId);shooting=true;shoot()});
+function releaseShoot(e){if(e.pointerId===shootPointer){shootPointer=null;shooting=false}}
+shootBtn.addEventListener("pointerup",releaseShoot);shootBtn.addEventListener("pointercancel",releaseShoot);shootBtn.addEventListener("lostpointercapture",()=>{shootPointer=null;shooting=false});
+dashBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded&&dashTime<=0)dashTime=.25});
+pauseBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!gameEnded){paused=!paused;shooting=false;showMessage(paused?"PAUSED":"RESUMED");pauseBtn.textContent=paused?"RESUME":"PAUSE"}});
+rescueBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded){rescueBtn.setPointerCapture(e.pointerId);rescuing=true}});
+rescueBtn.addEventListener("pointerup",()=>rescuing=false);rescueBtn.addEventListener("pointercancel",()=>rescuing=false);rescueBtn.addEventListener("lostpointercapture",()=>rescuing=false);
+window.addEventListener("contextmenu",e=>{if(e.target.closest("#mobileControls"))e.preventDefault()});
+const healthFill=document.getElementById("healthFill"),scoreText=document.getElementById("score"),missionText=document.getElementById("mission"),enemyText=document.getElementById("enemies"),message=document.getElementById("message"),bossBox=document.getElementById("bossBox"),bossFill=document.getElementById("bossFill"),overlay=document.getElementById("overlay"),overlayContent=document.getElementById("overlayContent");
+const missions=[
+ {name:"FIRST CONTACT",type:"eliminate",kills:4,objective:"Eliminate the first robot squad."},
+ {name:"RESCUE OPERATION",type:"rescue",kills:3,rescues:3,objective:"Find and rescue all three civilians, then clear the nearby robots."},
+ {name:"POWER STATION",type:"survive",time:40,objective:"Hold the power station until its systems restart."},
+ {name:"SUPPLY RUN",type:"eliminate",kills:8,objective:"Secure the supply route. Take down every hostile."},
+ {name:"THE IRON GUARDIAN",type:"boss",objective:"Defeat the Guardian-class heavy robot."},
+ {name:"ENEMY TERRITORY",type:"eliminate",kills:10,objective:"Break through the machine-controlled district."},
+ {name:"THE OUTPOST",type:"survive",time:50,objective:"Defend the outpost until reinforcements arrive."},
+ {name:"UNDERGROUND SIGNAL",type:"eliminate",kills:12,objective:"Destroy the robots protecting the signal source."},
+ {name:"FINAL ASSAULT",type:"eliminate",kills:14,objective:"Clear the Titan's outer defence force."},
+ {name:"LAST STAND",type:"boss",objective:"Defeat the TITAN and save the city."}
+];
+
+const SAVE_KEY="LAST_STAND_SAVE_V2";
+let dialogueQueue=[],dialogueIndex=0,afterDialogue=null;
+const dialogueBox=document.getElementById("dialogueBox");
+const dialogueSpeaker=document.getElementById("dialogueSpeaker");
+const dialogueText=document.getElementById("dialogueText");
+const dialogueNext=document.getElementById("dialogueNext");
+const storyLines={
+  intro:[
+    ["COMMAND","Darius, do you read? The city defence network has collapsed. The machines control every district."],
+    ["DARIUS","I read you. Tell me where to start."],
+    ["COMMAND","A patrol has entered the eastern streets. Stop them before they reach the shelter."],
+    ["DARIUS","Understood. I’m moving in."]
+  ],
+  2:[["COMMAND","Three civilians are trapped nearby. Get them to safety."],["DARIUS","I’ll find them. Keep the channel open."]],
+  3:[["COMMAND","The power station is failing. Hold the area until the restart completes."],["DARIUS","Then nobody gets through."]],
+  4:[["DARIUS","The machines are guarding the supply route. I need that route clear."],["COMMAND","Stay alert. More units are approaching."]],
+  5:[["COMMAND","Heavy unit detected. Designation: IRON GUARDIAN."],["DARIUS","So they sent something bigger. I’m ready."]],
+  6:[["COMMAND","You’re entering enemy territory. Expect resistance."],["DARIUS","I didn’t come this far to turn back."]],
+  7:[["COMMAND","The outpost is our last relay. Defend it until reinforcements arrive."],["DARIUS","I’ll hold the line."]],
+  8:[["COMMAND","We found a signal beneath the city. The robots are protecting it."],["DARIUS","Then that signal is our next target."]],
+  9:[["COMMAND","The Titan’s outer defence is ahead. Clear the district."],["DARIUS","This ends at the source."]],
+  10:[["COMMAND","Titan is online. If it reaches the shelter, the city is lost."],["DARIUS","I’m ending this now."]]
+};
+function runDialogue(lines,done){
+  dialogueQueue=lines||[];dialogueIndex=0;afterDialogue=done;
+  if(!dialogueQueue.length){if(done)done();return}
+  dialogueBox.style.display="block";paused=true;showDialogueLine();
+}
+function showDialogueLine(){
+  const line=dialogueQueue[dialogueIndex];
+  dialogueSpeaker.textContent=line[0];dialogueText.textContent=line[1];
+  dialogueNext.textContent=dialogueIndex===dialogueQueue.length-1?"BEGIN":"NEXT";
+}
+dialogueNext.onclick=()=>{
+  dialogueIndex++;
+  if(dialogueIndex>=dialogueQueue.length){
+    dialogueBox.style.display="none";paused=false;
+    const done=afterDialogue;afterDialogue=null;if(done)done();
+  }else showDialogueLine();
+};
+function saveGame(){
+  const data={
+    version:2,mission,score,health,weaponIndex,
+    player:{x:player.position.x,z:player.position.z,rotation:player.rotation.y},
+    kills,rescuedCount,rescueRequired,missionTime,missionSpawnClock,
+    enemies:enemies.map(e=>({x:e.group.position.x,z:e.group.position.z,hp:e.hp,boss:e.boss,maxHp:e.maxHp}))
+  };
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));}catch(e){}
+}
+function readSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function restoreGame(data){
+  if(!data||data.version!==2||!data.player||!Number.isFinite(Number(data.mission)))return false;
+  mission=Math.max(1,Math.min(10,Number(data.mission)||1));score=Number(data.score)||0;
+  health=Math.max(1,Math.min(100,Number(data.health)||100));
+  weaponIndex=Math.max(0,Math.min(3,Number(data.weaponIndex)||0));
+  player.position.set(Number.isFinite(Number(data.player?.x))?Number(data.player.x):0,0,Number.isFinite(Number(data.player?.z))?Number(data.player.z):10);
+  player.rotation.y=Number.isFinite(Number(data.player?.rotation))?Number(data.player.rotation):0;
+  kills=Number(data.kills)||0;rescuedCount=Number(data.rescuedCount)||0;
+  rescueRequired=Number(data.rescueRequired)||3;missionTime=Number(data.missionTime)||0;
+  missionSpawnClock=Number(data.missionSpawnClock)||0;
+  clearCivilians();enemies.forEach(e=>scene.remove(e.group));enemies.length=0;
+  bullets.forEach(b=>scene.remove(b.mesh));bullets.length=0;
+  enemyBullets.forEach(b=>scene.remove(b.mesh));enemyBullets.length=0;
+  const m=missions[mission-1];requiredKills=m.kills||0;
+  if(m.type==="rescue"){
+    spawnCivilians();
+    civilians.forEach((c,i)=>{if(i<rescuedCount){c.rescued=true;scene.remove(c.group)}});
+  }
+  for(const saved of (data.enemies||[])){
+    const e=createRobot(saved.x,saved.z,!!saved.boss);e.hp=Number(saved.hp)||e.maxHp;e.maxHp=Number(saved.maxHp)||e.maxHp;enemies.push(e);
+  }
+  if(m.type==="boss"){bossBox.style.display="block";const b=enemies.find(e=>e.boss);bossFill.style.width=b?Math.max(0,b.hp/b.maxHp*100)+"%":"0%"}
+  buildPlayerGun();updateHUD();return true;
+}
+function beginNewGame(){
+  try {
+    clearSave();mission=1;score=0;health=100;weaponIndex=0;kills=0;rescuedCount=0;
+    player.position.set(0,0,10);buildPlayerGun();
+    overlay.classList.add("hidden");
+    running=true;paused=false;
+    startMusic();
+    try {
+      runDialogue(storyLines.intro,()=>startMission());
+    } catch(dialogueError) {
+      console.warn("Dialogue unavailable; starting mission directly.",dialogueError);
+      dialogueBox.style.display="none";
+      startMission();
+    }
+  } catch(e) {
+    console.error("Could not start game:",e);
+    overlay.classList.remove("hidden");
+    const notice=document.getElementById("saveNotice");
+    if(notice)notice.textContent="The game could not start. Please reload the page and try again.";
+  }
+}
+
+function showMessage(t){message.textContent=t;message.style.opacity=1;setTimeout(()=>message.style.opacity=0,2200)}
+function updateHUD(){healthFill.style.width=Math.max(0,health)+"%";scoreText.textContent=score;missionText.textContent=mission;enemyText.textContent=enemies.length}
+
+/* Original synthesized Brazilian-funk-inspired backing loop */
+let audioContext=null,musicTimer=null,musicStep=0,musicPlaying=false;
+function initAudio(){if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==="suspended")audioContext.resume()}
+function sound(f,d,type="sine"){try{initAudio();let o=audioContext.createOscillator(),g=audioContext.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+d);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+d)}catch(e){}}
+function tone(f,t,d,type,v){let o=audioContext.createOscillator(),g=audioContext.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+d)}
+function beat(){if(!musicPlaying||!audioContext)return;let t=audioContext.currentTime+.02,s=musicStep++%16,b=[55,55,82.4,55,65.4,55,73.4,55,55,55,82.4,55,65.4,73.4,55,49];tone(b[s],t,.2,"sawtooth",.045);if([0,4,8,12].includes(s))tone(65,t,.13,"sine",.13);if([4,12].includes(s))tone(180,t,.09,"triangle",.055);if(s%2===0)tone(8500,t,.025,"square",.009);if([3,7,11,15].includes(s))tone(220,t,.08,"triangle",.02)}
+function startMusic(){
+  try {
+    initAudio();
+    if(musicPlaying)return;
+    musicPlaying=true;musicStep=0;beat();musicTimer=setInterval(beat,136);
+  } catch(e) {
+    musicPlaying=false;
+    if(musicTimer)clearInterval(musicTimer);
+    musicTimer=null;
+    console.warn("Audio unavailable; continuing without music.",e);
+  }
+}
+function stopMusic(){musicPlaying=false;if(musicTimer)clearInterval(musicTimer);musicTimer=null}
+
+/* Detailed humanoid robot models */
+function part(p,g,m,x,y,z){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function createRobot(x,z,boss=false){
+ let group=new THREE.Group(),s=boss?2.35:1,armor=boss?mat(0x551526,0x300008):mat(0x263d57),metal=mat(0x101b2d),silver=mat(0x8098b5),glow=boss?orange:cyan,body=new THREE.Group();group.add(body);
+ part(body,new THREE.BoxGeometry(.85*s,1.05*s,.48*s),armor,0,1.35*s,0);
+ part(body,new THREE.BoxGeometry(.72*s,.48*s,.12*s),silver,0,1.48*s,-.27*s);
+ let core=part(body,new THREE.OctahedronGeometry(.19*s),glow,0,1.42*s,-.36*s);
+ for(let side of [-1,1])part(body,new THREE.SphereGeometry(.27*s,12,10),armor,side*.59*s,1.82*s,0);
+ part(body,new THREE.CylinderGeometry(.13*s,.17*s,.2*s,10),silver,0,1.98*s,0);
+ part(body,new THREE.BoxGeometry(.57*s,.48*s,.48*s),metal,0,2.27*s,0);
+ part(body,new THREE.BoxGeometry(.62*s,.12*s,.53*s),silver,0,2.49*s,0);
+ part(body,new THREE.BoxGeometry(.37*s,.09*s,.07*s),glow,0,2.3*s,-.26*s);
+ for(let side of [-1,1])part(body,new THREE.BoxGeometry(.1*s,.22*s,.2*s),armor,side*.32*s,2.25*s,0);
+ part(body,new THREE.CylinderGeometry(.29*s,.38*s,.3*s,8),silver,0,.77*s,0);
+ let arms=[],legs=[];
+ for(let side of [-1,1]){
+  let arm=new THREE.Group();arm.position.set(side*.65*s,1.8*s,0);body.add(arm);
+  part(arm,new THREE.BoxGeometry(.28*s,.48*s,.3*s),silver,0,-.24*s,0);part(arm,new THREE.SphereGeometry(.17*s,10,10),glow,0,-.5*s,0);part(arm,new THREE.BoxGeometry(.23*s,.48*s,.25*s),armor,0,-.77*s,0);part(arm,new THREE.BoxGeometry(.3*s,.2*s,.3*s),metal,0,-1.08*s,0);arms.push(arm);
+  let leg=new THREE.Group();leg.position.set(side*.23*s,.68*s,0);body.add(leg);
+  part(leg,new THREE.BoxGeometry(.32*s,.55*s,.36*s),armor,0,-.27*s,0);part(leg,new THREE.SphereGeometry(.14*s,10,10),glow,0,-.55*s,0);part(leg,new THREE.BoxGeometry(.3*s,.45*s,.32*s),silver,0,-.79*s,0);part(leg,new THREE.BoxGeometry(.4*s,.18*s,.55*s),metal,0,-1.08*s,-.08*s);legs.push(leg);
+ }
+ if(boss){for(let side of [-1,1]){part(body,new THREE.BoxGeometry(.65*s,.48*s,.58*s),armor,side*.85*s,1.85*s,0);part(body,new THREE.BoxGeometry(.12*s,.32*s,.18*s),glow,side*1.1*s,1.88*s,-.25*s)}part(body,new THREE.TorusGeometry(.32*s,.07*s,8,20),orange,0,1.42*s,-.4*s);part(body,new THREE.BoxGeometry(.9*s,.9*s,.2*s),metal,0,1.5*s,.32*s)}
+ group.position.set(x,0,z);scene.add(group);return{group,arms,legs,core,hp:boss?30:3,maxHp:boss?30:3,speed:boss?2:2.4,boss,shootTimer:1+Math.random()*2,walkTime:Math.random()*6}
+}
+function spawnEnemy(){let x,z;do{x=(Math.random()-.5)*55;z=(Math.random()-.5)*55}while(Math.hypot(x-player.position.x,z-player.position.z)<12);enemies.push(createRobot(x,z))}
+function spawnBoss(){let e=createRobot(0,-24,true);if(mission===10){e.hp=e.maxHp=55;e.speed=2.5}else{e.hp=e.maxHp=22;e.speed=1.8}enemies.push(e);bossBox.style.display="block";bossFill.style.width="100%"}
+
+/* Player fire is locked to facing direction: horizontal, no auto-aim */
+function createBullet(pos,dir,enemy=false,damage=1,color=0x00eaff,speed=null){
+let mesh=new THREE.Mesh(new THREE.SphereGeometry(enemy?.16:.13,8,8),enemy?red:new THREE.MeshBasicMaterial({color}));
+mesh.position.copy(pos);scene.add(mesh);
+const bulletSpeed=enemy?13:(speed||38);
+(enemy?enemyBullets:bullets).push({mesh,velocity:dir.clone().multiplyScalar(bulletSpeed),life:2.5,damage});
+}
+function shoot(){
+ if(!running||paused||gameEnded||fireCooldown>0)return;
+ const gun=weapons[weaponIndex];
+ fireCooldown=gun.rate;
+ const origin=player.position.clone();origin.y=1.4;
+ const base=new THREE.Vector3(Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y)).normalize();
+ for(let i=0;i<gun.pellets;i++){
+  const angle=(Math.random()-.5)*gun.spread;
+  const dir=base.clone().applyAxisAngle(new THREE.Vector3(0,1,0),angle);
+  createBullet(origin,dir,false,gun.damage,gun.color,gun.speed);
+ }
+ sound(weaponIndex===3?680:weaponIndex===2?145:weaponIndex===1?330:240,.07,"square");
+}
+function damageEnemy(e,d){e.hp-=d;if(e.boss)bossFill.style.width=Math.max(0,e.hp/e.maxHp*100)+"%";if(e.hp<=0){let p=e.group.position.clone();scene.remove(e.group);enemies.splice(enemies.indexOf(e),1);score+=e.boss?1000:100;kills++;updateHUD();if(!e.boss){if(Math.random()<.25)spawnPickup(p)}else{bossBox.style.display="none";if(mission===10){finishGame(true);return}else{showMessage("HEAVY UNIT DESTROYED");}}sound(100,.2,"sawtooth")}}
+function spawnPickup(p){let m=new THREE.Mesh(new THREE.OctahedronGeometry(.55),green);m.position.set(p.x,.8,p.z);scene.add(m);pickups.push(m)}
+function clearCivilians(){for(const c of civilians)scene.remove(c.group);civilians.length=0;rescueTarget=null;rescueProgress=0;rescueBtn.style.display="none";rescuing=false}
+function spawnCivilians(){clearCivilians();const spots=[[-19,12],[18,-7],[5,29]];for(let i=0;i<rescueRequired;i++){const group=new THREE.Group();const shirt=new THREE.MeshStandardMaterial({color:[0x36b8ff,0xffb34d,0x9b83ff][i]});const skin=new THREE.MeshStandardMaterial({color:0xc98d68});const dark=mat(0x263047);part(group,new THREE.CylinderGeometry(.18,.22,.72,8),shirt,0,.92,0);part(group,new THREE.SphereGeometry(.2,10,8),skin,0,1.42,0);part(group,new THREE.BoxGeometry(.14,.55,.16),dark,-.12,.28,0);part(group,new THREE.BoxGeometry(.14,.55,.16),dark,.12,.28,0);part(group,new THREE.BoxGeometry(.12,.5,.13),shirt,-.25,.98,0).rotation.z=-.25;part(group,new THREE.BoxGeometry(.12,.5,.13),shirt,.25,.98,0).rotation.z=.25;const marker=new THREE.Mesh(new THREE.TorusGeometry(.55,.045,6,20),green);marker.rotation.x=Math.PI/2;marker.position.y=.08;group.add(marker);group.position.set(spots[i][0],0,spots[i][1]);scene.add(group);civilians.push({group,rescued:false})}}
+function updateRescue(dt){if(mission!==2)return;let nearest=null,nearestDist=Infinity;for(const c of civilians){if(c.rescued)continue;const d=c.group.position.distanceTo(player.position);if(d<3.2&&d<nearestDist){nearest=c;nearestDist=d}}rescueTarget=nearest;rescueBtn.style.display=nearest?"block":"none";if(!nearest){rescueProgress=0;return}if(rescuing||keys.e){rescueProgress+=dt;if(rescueProgress>=1.25){nearest.rescued=true;scene.remove(nearest.group);rescuedCount++;score+=150;rescueProgress=0;rescuing=false;keys.e=false;showMessage("CIVILIAN RESCUED!");sound(720,.25);updateHUD();saveGame()}}else rescueProgress=0;const hint=nearest?`Hold E / RESCUE to help civilian (${Math.floor(rescueProgress/1.25*100)}%)`:`Rescued ${rescuedCount}/${rescueRequired} civilians`;document.getElementById("missionObjective").textContent=`OBJECTIVE: Rescue ${rescuedCount}/${rescueRequired} civilians. ${hint}`}
+
+function collectPickup(p){health=Math.min(100,health+25);scene.remove(p);pickups.splice(pickups.indexOf(p),1);sound(650,.3);showMessage("ENERGY RESTORED");updateHUD()}
+function explosion(p){let m=new THREE.Mesh(new THREE.SphereGeometry(.3,8,8),orange);m.position.copy(p);scene.add(m);effects.push({mesh:m,life:.3})}
+function startMission(){
+ const m=missions[mission-1];kills=0;rescuedCount=0;rescueProgress=0;rescuing=false;rescueRequired=m.rescues||3;clearCivilians();missionTime=m.time||0;missionSpawnClock=0;missionText.textContent=mission;
+ document.getElementById("missionObjective").textContent="OBJECTIVE: "+m.objective;
+ bossBox.style.display="none";showMessage("MISSION "+mission+" — "+m.name);
+ if(m.type==="boss"){showMessage(mission===10?"FINAL BOSS — TITAN INCOMING":"HEAVY UNIT INCOMING");spawnBoss()}
+ else{requiredKills=m.kills||0;for(let i=0;i<Math.min(3,requiredKills||3);i++)spawnEnemy();if(m.type==="rescue")spawnCivilians()}
+ updateHUD();
+}
+function checkMission(){
+ const m=missions[mission-1];let complete=false;
+ if(m.type==="survive"){complete=missionTime<=0&&enemies.length===0}
+ else if(m.type==="rescue"){complete=rescuedCount>=rescueRequired&&kills>=requiredKills&&enemies.length===0}
+ else if(m.type==="boss"){complete=enemies.length===0&&kills>0}
+ else{complete=kills>=requiredKills&&enemies.length===0}
+ if(complete){if(mission>=10){finishGame(true);return}health=Math.min(100,health+20);mission++;showMessage("MISSION COMPLETE — +20 HEALTH");setTimeout(()=>{if(!gameEnded){runDialogue(storyLines[mission]||[],()=>{startMission();saveGame()})}},1800)}
+}
+function finishGame(won){running=false;paused=false;gameEnded=true;shooting=false;rescuing=false;resetJoystick();stopMusic();clearSave();overlay.classList.remove("hidden");overlayContent.innerHTML=won?`<h1>VICTORY</h1><h2>HUMANITY SURVIVES</h2><p>You defeated the machines and saved the city.</p><p>FINAL SCORE: <b>${score}</b></p><button id="restartButton">PLAY AGAIN</button>`:`<h1>GAME OVER</h1><h2>MISSION FAILED</h2><p>The machines have taken control.</p><p>FINAL SCORE: <b>${score}</b></p><button id="restartButton">TRY AGAIN</button>`;document.getElementById("restartButton").onclick=()=>location.reload()}
+function damagePlayer(a){if(invulnerable>0||gameEnded)return;health-=a;invulnerable=.7;updateHUD();sound(90,.2,"sawtooth");if(health<=0){health=0;updateHUD();saveGame();finishGame(false)}}
+
+/* Controls */
+window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();shooting=true}if(e.key.toLowerCase()==="p"&&running&&!gameEnded){paused=!paused;showMessage(paused?"PAUSED":"RESUMED")}if(e.key.toLowerCase()==="e")rescuing=true;if(e.key==="Shift"&&dashTime<=0)dashTime=.25;if(["1","2","3","4"].includes(e.key)&&running&&!paused)selectWeapon(Number(e.key)-1)});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==="e")rescuing=false;if(e.code==="Space")shooting=false});
+window.addEventListener("mousedown",e=>{if(e.button===0&&running&&!paused)shooting=true});window.addEventListener("mouseup",e=>{if(e.button===0)shooting=false});window.addEventListener("blur",()=>{shooting=false;resetJoystick()});
+const startButton=document.getElementById("startButton"),continueButton=document.getElementById("continueButton");
+const savedAtLoad=readSave();
+if(savedAtLoad){continueButton.classList.remove("hidden");document.getElementById("saveNotice").textContent="Saved progress found — Mission "+savedAtLoad.mission+"."}
+startButton.addEventListener("click",beginNewGame);
+startButton.addEventListener("touchend",function(e){e.preventDefault();beginNewGame();},{passive:false});
+continueButton.onclick=()=>{
+  const data=readSave();
+  if(!restoreGame(data)){clearSave();continueButton.classList.add("hidden");return}
+  overlay.classList.add("hidden");running=true;paused=false;startMusic();
+  runDialogue([["COMMAND","Welcome back, Darius. Your last mission is still active."],["DARIUS","I remember. Let’s finish this."]],()=>{});
+};
+setInterval(()=>{if(running&&!paused&&!gameEnded)saveGame()},5000);
+window.addEventListener("beforeunload",()=>{if(running&&!gameEnded&&dialogueBox.style.display!=="block")saveGame()});
+const moveDirection=new THREE.Vector3();
+function movePlayer(dt){let x=mobileMove.x,z=mobileMove.y;if(keys.w||keys.arrowup)z-=1;if(keys.s||keys.arrowdown)z+=1;if(keys.a||keys.arrowleft)x-=1;if(keys.d||keys.arrowright)x+=1;moveDirection.set(x,0,z);if(moveDirection.length()>0){moveDirection.normalize();player.position.addScaledVector(moveDirection,(dashTime>0?19:8)*dt);player.rotation.y=Math.atan2(moveDirection.x,-moveDirection.z);playAnimation(dashTime>0?"Run":"Walk")}else playAnimation("Idle");if(dashTime>0)dashTime-=dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39)}
+function updateEnemies(dt){for(let e of [...enemies]){let p=e.group.position;e.walkTime+=dt*(e.speed*2);let swing=Math.sin(e.walkTime)*.35;e.legs[0].rotation.x=swing;e.legs[1].rotation.x=-swing;e.arms[0].rotation.x=-swing*.7;e.arms[1].rotation.x=swing*.7;e.core.scale.setScalar(1+Math.sin(clock.elapsedTime*5)*.12);let dir=player.position.clone().sub(p);dir.y=0;let d=dir.length();if(d>.01){dir.normalize();e.group.rotation.y=Math.atan2(dir.x,dir.z);if(d>4)p.addScaledVector(dir,e.speed*dt)}e.shootTimer-=dt;if(e.shootTimer<=0&&d<30){e.shootTimer=e.boss?1.1:2.2;let origin=p.clone();origin.y=1.1*(e.boss?2.4:1);let aim=player.position.clone();aim.y=1.1;createBullet(origin,aim.sub(origin).normalize(),true)}if(d<1.6)damagePlayer(e.boss?18:8)}}
+function updateBullets(dt){for(let b of [...bullets]){b.life-=dt;b.mesh.position.addScaledVector(b.velocity,dt);let hit=false;for(let e of [...enemies]){let t=e.group.position.clone();t.y+=e.boss?2:1;if(b.mesh.position.distanceTo(t)<(e.boss?3:1.2)){damageEnemy(e,b.damage);explosion(b.mesh.position);hit=true;break}}if(b.life<=0||hit){scene.remove(b.mesh);bullets.splice(bullets.indexOf(b),1)}}for(let b of [...enemyBullets]){b.life-=dt;b.mesh.position.addScaledVector(b.velocity,dt);let t=player.position.clone();t.y+=1;if(b.mesh.position.distanceTo(t)<1.2){damagePlayer(b.damage);b.life=0}if(b.life<=0){scene.remove(b.mesh);enemyBullets.splice(enemyBullets.indexOf(b),1)}}}
+function updatePickups(dt){for(let p of [...pickups]){p.rotation.y+=dt*2;p.position.y=.8+Math.sin(clock.elapsedTime*3)*.2;if(p.position.distanceTo(player.position)<2)collectPickup(p)}for(let e of [...effects]){e.life-=dt;e.mesh.scale.multiplyScalar(1+dt*5);if(e.life<=0){scene.remove(e.mesh);effects.splice(effects.indexOf(e),1)}}}
+function updateCamera(dt){let desired=player.position.clone().add(new THREE.Vector3(0,6,10));camera.position.lerp(desired,Math.min(1,dt*5));let look=player.position.clone();look.y+=1.5;camera.lookAt(look)}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(mixer)mixer.update(dt);if(running&&!paused&&!gameEnded){if(fireCooldown>0)fireCooldown-=dt;if(invulnerable>0)invulnerable-=dt;movePlayer(dt);if(shooting)shoot();updateEnemies(dt);updateBullets(dt);updatePickups(dt);updateCamera(dt);const currentMission=missions[mission-1];if(currentMission.type==="rescue")updateRescue(dt);
+ if(currentMission.type==="survive"){
+   missionTime=Math.max(0,missionTime-dt);missionSpawnClock-=dt;
+   document.getElementById("missionObjective").textContent="OBJECTIVE: Survive "+Math.ceil(missionTime)+" seconds";
+   if(missionTime>0&&missionSpawnClock<=0){missionSpawnClock=2.6; if(enemies.length<5)spawnEnemy()}
+ }else if((currentMission.type==="eliminate"||currentMission.type==="rescue")&&enemies.length<3&&kills<requiredKills&&Math.random()<dt*.5)spawnEnemy();
+ if(currentMission.type==="boss"){let boss=enemies.find(e=>e.boss);if(boss)bossFill.style.width=Math.max(0,boss.hp/boss.maxHp*100)+"%"}checkMission();updateHUD()}else updateCamera(dt);renderer.render(scene,camera)}
+animate();
+window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
+</script></body></html>
