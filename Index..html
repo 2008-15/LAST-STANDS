@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050817"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon.svg"><title>PROJECT: LAST STAND</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050817"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><title>PROJECT: LAST STAND</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{overflow:hidden;background:#050817;color:white;font-family:Arial}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}.panel{background:#071329df;border:1px solid #00dfff88;padding:12px 15px;border-radius:9px}
@@ -17,52 +17,17 @@
 #dialogueSpeaker{font-size:11px;letter-spacing:3px;color:#00eaff;font-weight:900;margin-bottom:8px}
 #dialogueText{font-size:14px;line-height:1.65;color:#e4f2ff;min-height:48px}
 #dialogueNext{float:right;padding:11px 22px;margin-top:10px}
-@media(max-width:600px){.topbar{top:7px;left:7px;right:7px}.panel{padding:8px}.bar{width:110px}.logo{font-size:13px}#bottomInfo{font-size:9px}}
-/* Mobile touch controls */
-#mobileControls{display:none;position:fixed;inset:0;z-index:10;pointer-events:none;touch-action:none}
-#joystickBase{position:absolute;left:calc(env(safe-area-inset-left,0px) + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:132px;height:132px;border:2px solid #00dfff99;border-radius:50%;background:#07132999;pointer-events:auto;touch-action:none;box-shadow:0 0 18px #00cfff33}
-#joystickKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(135deg,#00dfff,#6555ff);border:2px solid #d9faff;box-shadow:0 0 15px #00dfff88}
-#actionButtons{position:absolute;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 27px);display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:auto}
-.mobileBtn{min-width:76px;min-height:58px;padding:10px 14px;margin:0;border:2px solid #00dfffaa;border-radius:14px;background:#071329dd;color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;touch-action:none;user-select:none;-webkit-user-select:none}
-#shootBtn{min-width:92px;min-height:74px;background:linear-gradient(135deg,#e52d55dd,#8b173ddd)}
-#rescueBtn{background:linear-gradient(135deg,#18a96bdd,#087c67dd);display:none}
-#dashBtn{background:linear-gradient(135deg,#00a9d8dd,#5140cddd)}
-#pauseBtn{min-width:58px;min-height:46px}
 #weaponPanel{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);padding:8px 12px;background:#071329e8;border:1px solid #00dfff88;border-radius:9px;text-align:center;min-width:190px}
 #weaponName{font-size:13px;font-weight:900;color:#00eaff;letter-spacing:2px}
 #weaponHint{font-size:9px;color:#a9c4df;margin-top:4px}
 #powerStatus{font-size:9px;color:#ffd36b;margin-top:5px;font-weight:bold}
-#weaponBtn{background:linear-gradient(135deg,#6b4cffdd,#087da9dd);min-width:92px;min-height:48px}
-#fullscreenBtn{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:21;min-width:84px;min-height:42px;padding:8px;margin:0;font-size:9px;letter-spacing:1px;pointer-events:auto}
-@media(max-width:700px){#weaponPanel{bottom:165px;min-width:145px;padding:6px 9px}#weaponHint{display:none}}
-@media(max-width:380px){#weaponPanel{bottom:145px}}
-@media (pointer:coarse),(max-width:700px){#mobileControls{display:block}#fullscreenBtn{display:block}#bottomInfo{display:none}#missionObjective{top:105px;left:7px;max-width:190px;font-size:10px}}
-@media(max-width:380px){#joystickBase{width:112px;height:112px;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}#joystickKnob{width:48px;height:48px}#actionButtons{right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);gap:8px}.mobileBtn{min-width:68px;min-height:52px}#shootBtn{min-width:82px;min-height:66px}}
-@media(orientation:landscape) and (max-height:500px){
- #joystickBase{width:104px;height:104px;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
- #joystickKnob{width:46px;height:46px}
- #actionButtons{right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);flex-direction:row;align-items:flex-end;gap:6px}
- .mobileBtn{min-width:52px;min-height:44px;padding:8px;font-size:10px}
- #shootBtn{min-width:62px;min-height:54px}
- #weaponPanel{bottom:calc(env(safe-area-inset-bottom,0px) + 12px);min-width:120px;padding:5px 8px}
- #fullscreenBtn{top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;right:auto;transform:translateX(-50%)}
- #missionObjective{top:calc(env(safe-area-inset-top,0px) + 112px);max-width:180px}
- #bossBox{top:calc(env(safe-area-inset-top,0px) + 72px)}
- #dialogueBox{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(70%,650px);padding:10px 12px}
- #dialogueText{font-size:12px;min-height:36px}
-}
 </style></head><body>
 <div id="hud"><div class="topbar"><div class="panel"><div class="logo">LAST STAND</div><div class="small">HUMANITY'S FINAL DEFENCE</div><div class="stat">HEALTH</div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
 <div class="panel" style="text-align:right"><div class="stat">MISSION: <span id="mission">1</span>/15</div><div class="stat">SCORE: <span id="score">0</span></div><div class="stat">ENEMIES: <span id="enemies">0</span></div></div></div>
 <div id="bossBox"><div id="bossName" style="color:#ff607a;font-weight:bold;margin-bottom:7px">HEAVY UNIT</div><div class="bar" style="width:100%"><div id="bossFill" class="fill"></div></div></div>
 <div id="message"></div><div id="weaponPanel"><div id="weaponName">PULSE PISTOL</div><div id="weaponHint">1–6 / NEXT GUN</div><div id="powerStatus">SKILL: FIND A DROP</div></div><div id="missionObjective">OBJECTIVE: Eliminate hostiles</div><div id="crosshair"></div><div id="bottomInfo">W A S D: MOVE | CLICK / SPACE: SHOOT | 1-6: WEAPONS | SHIFT: DASH | P: PAUSE</div></div>
-<div id="mobileControls" aria-label="Mobile game controls">
- <div id="joystickBase" aria-label="Move joystick"><div id="joystickKnob"></div></div>
- <div id="actionButtons"><button type="button" class="mobileBtn" id="pauseBtn">PAUSE</button><button type="button" class="mobileBtn" id="weaponBtn">NEXT GUN</button><button type="button" class="mobileBtn" id="rescueBtn">RESCUE</button><button type="button" class="mobileBtn" id="dashBtn">DASH</button><button type="button" class="mobileBtn" id="shootBtn">SHOOT</button></div>
-</div>
-<button type="button" class="mobileBtn" id="fullscreenBtn">FULL SCREEN</button>
 <div id="dialogueBox"><div id="dialogueSpeaker">DARIUS</div><div id="dialogueText"></div><button id="dialogueNext">CONTINUE</button></div>
-<div id="overlay"><div id="overlayContent"><h1>LAST STAND</h1><h2>PROJECT: SURVIVAL</h2><p>The city has fallen.<br>Machines control the streets.<br>You are humanity's final defence.</p><p>Complete fifteen missions across the city.<br>Survive the waves and defeat the TITAN.</p><p><b>WASD</b> — Move<br><b>CLICK / SPACE</b> — Shoot<br><b>1–6</b> — Change weapon<br><b>SHIFT</b> — Dash<br><b>P</b> — Pause<br><b>PHONE</b> — Use the joystick and touch buttons</p><button id="startButton">START NEW GAME</button><button id="continueButton" class="hidden">CONTINUE SAVED GAME</button><p id="saveNotice" class="small"></p></div></div>
+<div id="overlay"><div id="overlayContent"><h1>LAST STAND</h1><h2>PROJECT: SURVIVAL</h2><p>The city has fallen.<br>Machines control the streets.<br>You are humanity's final defence.</p><p>Complete fifteen missions across the city.<br>Survive the waves and defeat the TITAN.</p><p><b>WASD / ARROWS</b> — Move<br><b>MOUSE CLICK / SPACE</b> — Shoot<br><b>1–6</b> — Change weapon<br><b>SHIFT</b> — Dash<br><b>E</b> — Rescue<br><b>P</b> — Pause</p><button id="startButton">START NEW GAME</button><button id="continueButton" class="hidden">CONTINUE SAVED GAME</button><p id="saveNotice" class="small"></p></div></div>
 <script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script>
 <script>
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d26);scene.fog=new THREE.Fog(0x080d26,30,90);
@@ -160,49 +125,8 @@ function selectWeapon(index){
 }
 function nextWeapon(){selectWeapon(weaponIndex+1);}
 buildPlayerGun();
-// Virtual joystick state and touch-button controls for phones/tablets.
-const mobileMove={x:0,y:0};let joystickPointer=null,shootPointer=null;
-const joystickBase=document.getElementById("joystickBase"),joystickKnob=document.getElementById("joystickKnob"),shootBtn=document.getElementById("shootBtn"),weaponBtn=document.getElementById("weaponBtn"),dashBtn=document.getElementById("dashBtn"),pauseBtn=document.getElementById("pauseBtn"),rescueBtn=document.getElementById("rescueBtn"),fullscreenBtn=document.getElementById("fullscreenBtn");
 let rescuing=false,rescueTarget=null,rescueProgress=0,rescuedCount=0,rescueRequired=3;const civilians=[];
-function resetJoystick(){mobileMove.x=0;mobileMove.y=0;joystickPointer=null;joystickKnob.style.transform="translate(-50%,-50%)"}
-joystickBase.addEventListener("pointerdown",e=>{if(!running||paused||gameEnded)return;e.preventDefault();joystickPointer=e.pointerId;joystickBase.setPointerCapture(e.pointerId);updateJoystick(e)});
-joystickBase.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer){e.preventDefault();updateJoystick(e)}});
-function updateJoystick(e){const r=joystickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}mobileMove.x=dx/max;mobileMove.y=dy/max;joystickKnob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`}
-function releaseJoystick(e){if(e.pointerId===joystickPointer)resetJoystick()}
-joystickBase.addEventListener("pointerup",releaseJoystick);joystickBase.addEventListener("pointercancel",releaseJoystick);joystickBase.addEventListener("lostpointercapture",()=>{if(joystickPointer!==null)resetJoystick()});
-shootBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(!running||paused||gameEnded)return;shootPointer=e.pointerId;shootBtn.setPointerCapture(e.pointerId);shooting=true});
-function releaseShoot(e){if(e.pointerId===shootPointer){shootPointer=null;shooting=false}}
-shootBtn.addEventListener("pointerup",releaseShoot);shootBtn.addEventListener("pointercancel",releaseShoot);shootBtn.addEventListener("lostpointercapture",()=>{shootPointer=null;shooting=false});
-weaponBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded)nextWeapon()});
-dashBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded&&dashTime<=0)dashTime=.25});
-pauseBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!gameEnded){paused=!paused;shooting=false;showMessage(paused?"PAUSED":"RESUMED");pauseBtn.textContent=paused?"RESUME":"PAUSE"}});
-rescueBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded){rescueBtn.setPointerCapture(e.pointerId);rescuing=true}});
-rescueBtn.addEventListener("pointerup",()=>rescuing=false);rescueBtn.addEventListener("pointercancel",()=>rescuing=false);rescueBtn.addEventListener("lostpointercapture",()=>rescuing=false);
-let deferredInstallPrompt=null;
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;fullscreenBtn.textContent="INSTALL APP"});
-window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;fullscreenBtn.textContent="APP MODE"});
-async function toggleFullscreen(){
- if(document.fullscreenElement){try{await document.exitFullscreen()}catch(error){console.warn("Could not exit fullscreen.",error);showMessage("Use your browser controls to exit full screen.")}return}
- if(!document.documentElement.requestFullscreen){
-  if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;return}
-  fullscreenBtn.textContent="HOME SCREEN";
-  fullscreenBtn.title="Use your browser's Share or menu button, then choose Add to Home Screen for app-style full screen.";
-  showMessage("For full screen: use your browser menu and choose Add to Home Screen.");
-  return
- }
- try{await document.documentElement.requestFullscreen()}catch(error){
-  console.warn("Could not enter fullscreen.",error);
-  fullscreenBtn.textContent="HOME SCREEN";
-  fullscreenBtn.title="Use your browser's Share or menu button, then choose Add to Home Screen.";
-  showMessage("Your browser blocked full screen. Add this game to your Home Screen to open it as an app.");
-  return
- }
- if(typeof screen.orientation?.lock==="function"){try{await screen.orientation.lock("landscape")}catch(error){console.warn("Could not lock landscape orientation.",error);fullscreenBtn.title="Rotate your phone to landscape for the best view."}}
-}
-fullscreenBtn.addEventListener("click",e=>{e.preventDefault();toggleFullscreen()});
-document.addEventListener("fullscreenchange",()=>{fullscreenBtn.textContent=document.fullscreenElement?"EXIT FULL":"FULL SCREEN"});
 if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(error=>console.warn("Could not register the offline app worker.",error)));
-window.addEventListener("contextmenu",e=>{if(e.target.closest("#mobileControls"))e.preventDefault()});
 const healthFill=document.getElementById("healthFill"),scoreText=document.getElementById("score"),missionText=document.getElementById("mission"),enemyText=document.getElementById("enemies"),message=document.getElementById("message"),bossBox=document.getElementById("bossBox"),bossNameEl=document.getElementById("bossName"),bossFill=document.getElementById("bossFill"),overlay=document.getElementById("overlay"),overlayContent=document.getElementById("overlayContent");
 const missions=[
  {name:"FIRST CONTACT",type:"eliminate",kills:4,objective:"Eliminate the first robot squad."},
@@ -422,9 +346,9 @@ function shoot(){
 }
 function damageEnemy(e,d){e.hp-=d;if(e.boss)bossFill.style.width=Math.max(0,e.hp/e.maxHp*100)+"%";if(e.hp<=0){let p=e.group.position.clone();scene.remove(e.group);enemies.splice(enemies.indexOf(e),1);score+=e.boss?1000:100;kills++;updateHUD();if(!e.boss){if(Math.random()<.25)spawnPickup(p,"health");if(Math.random()<.16)spawnPickup(p,Math.random()<.5?"shield":"overdrive")}else{bossBox.style.display="none";if(mission===missions.length){finishGame(true);return}else{showMessage("HEAVY UNIT DESTROYED");spawnPickup(p,Math.random()<.5?"shield":"overdrive")}}sound(100,.2,"sawtooth")}}
 function spawnPickup(p,type="health"){const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.55),pickupMaterials[type]);mesh.position.set(p.x+(type==="health"?0:(Math.random()-.5)*.8),.8,p.z+(type==="health"?0:(Math.random()-.5)*.8));scene.add(mesh);pickups.push({mesh,type})}
-function clearCivilians(){for(const c of civilians)scene.remove(c.group);civilians.length=0;rescueTarget=null;rescueProgress=0;rescueBtn.style.display="none";rescuing=false}
+function clearCivilians(){for(const c of civilians)scene.remove(c.group);civilians.length=0;rescueTarget=null;rescueProgress=0;rescuing=false}
 function spawnCivilians(){clearCivilians();const spots=[[-19,12],[18,-7],[5,29],[-8,-20]],colors=[0x36b8ff,0xffb34d,0x9b83ff];for(let i=0;i<rescueRequired;i++){const group=new THREE.Group();const shirt=new THREE.MeshStandardMaterial({color:colors[i%colors.length]});const skin=new THREE.MeshStandardMaterial({color:0xc98d68});const dark=mat(0x263047);part(group,new THREE.CylinderGeometry(.18,.22,.72,8),shirt,0,.92,0);part(group,new THREE.SphereGeometry(.2,10,8),skin,0,1.42,0);part(group,new THREE.BoxGeometry(.14,.55,.16),dark,-.12,.28,0);part(group,new THREE.BoxGeometry(.14,.55,.16),dark,.12,.28,0);part(group,new THREE.BoxGeometry(.12,.5,.13),shirt,-.25,.98,0).rotation.z=-.25;part(group,new THREE.BoxGeometry(.12,.5,.13),shirt,.25,.98,0).rotation.z=.25;const marker=new THREE.Mesh(new THREE.TorusGeometry(.55,.045,6,20),green);marker.rotation.x=Math.PI/2;marker.position.y=.08;group.add(marker);group.position.set(spots[i%spots.length][0],0,spots[i%spots.length][1]);scene.add(group);civilians.push({group,rescued:false})}}
-function updateRescue(dt){if(missions[mission-1].type!=="rescue")return;let nearest=null,nearestDist=Infinity;for(const c of civilians){if(c.rescued)continue;const d=c.group.position.distanceTo(player.position);if(d<3.2&&d<nearestDist){nearest=c;nearestDist=d}}rescueTarget=nearest;rescueBtn.style.display=nearest?"block":"none";if(!nearest){rescueProgress=0;return}if(rescuing||keys.e){rescueProgress+=dt;if(rescueProgress>=1.25){nearest.rescued=true;scene.remove(nearest.group);rescuedCount++;score+=150;rescueProgress=0;rescuing=false;keys.e=false;showMessage("CIVILIAN RESCUED!");sound(720,.25);updateHUD();saveGame()}}else rescueProgress=0;const hint=nearest?`Hold E / RESCUE to help civilian (${Math.floor(rescueProgress/1.25*100)}%)`:`Rescued ${rescuedCount}/${rescueRequired} civilians`;document.getElementById("missionObjective").textContent=`OBJECTIVE: Rescue ${rescuedCount}/${rescueRequired} civilians. ${hint}`}
+function updateRescue(dt){if(missions[mission-1].type!=="rescue")return;let nearest=null,nearestDist=Infinity;for(const c of civilians){if(c.rescued)continue;const d=c.group.position.distanceTo(player.position);if(d<3.2&&d<nearestDist){nearest=c;nearestDist=d}}rescueTarget=nearest;if(!nearest){rescueProgress=0;return}if(rescuing||keys.e){rescueProgress+=dt;if(rescueProgress>=1.25){nearest.rescued=true;scene.remove(nearest.group);rescuedCount++;score+=150;rescueProgress=0;rescuing=false;keys.e=false;showMessage("CIVILIAN RESCUED!");sound(720,.25);updateHUD();saveGame()}}else rescueProgress=0;const hint=nearest?`Hold E to rescue civilian (${Math.floor(rescueProgress/1.25*100)}%)`:`Rescued ${rescuedCount}/${rescueRequired} civilians`;document.getElementById("missionObjective").textContent=`OBJECTIVE: Rescue ${rescuedCount}/${rescueRequired} civilians. ${hint}`}
 
 function collectPickup(p){if(p.type!=="health"&&!activatePowerup(p.type))return;scene.remove(p.mesh);pickups.splice(pickups.indexOf(p),1);if(p.type==="health"){health=Math.min(100,health+25);sound(650,.3);showMessage("ENERGY RESTORED");updateHUD()}else saveGame()}
 function explosion(p){let m=new THREE.Mesh(new THREE.SphereGeometry(.3,8,8),orange);m.position.copy(p);scene.add(m);effects.push({mesh:m,life:.3})}
@@ -444,18 +368,17 @@ function checkMission(){
  else{complete=kills>=requiredKills&&enemies.length===0}
  if(complete){if(mission>=missions.length){finishGame(true);return}health=Math.min(100,health+20);mission++;showMessage("MISSION COMPLETE — +20 HEALTH");setTimeout(()=>{if(!gameEnded){runDialogue(storyLines[mission]||[],()=>{startMission();saveGame()})}},1800)}
 }
-function finishGame(won){running=false;paused=false;gameEnded=true;shooting=false;rescuing=false;resetJoystick();stopMusic();clearSave();overlay.classList.remove("hidden");overlayContent.innerHTML=won?`<h1>VICTORY</h1><h2>HUMANITY SURVIVES</h2><p>You defeated the machines and saved the city.</p><p>FINAL SCORE: <b>${score}</b></p><button id="restartButton">PLAY AGAIN</button>`:`<h1>GAME OVER</h1><h2>MISSION FAILED</h2><p>The machines have taken control.</p><p>FINAL SCORE: <b>${score}</b></p><button id="restartButton">TRY AGAIN</button>`;document.getElementById("restartButton").onclick=()=>location.reload()}
+function finishGame(won){running=false;paused=false;gameEnded=true;shooting=false;rescuing=false;stopMusic();clearSave();overlay.classList.remove("hidden");overlayContent.innerHTML=won?`<h1>VICTORY</h1><h2>HUMANITY SURVIVES</h2><p>You defeated the machines and saved the city.</p><p>FINAL SCORE: <b>${score}</b></p><button id="restartButton">PLAY AGAIN</button>`:`<h1>GAME OVER</h1><h2>MISSION FAILED</h2><p>The machines have taken control.</p><p>FINAL SCORE: <b>${score}</b></p><button id="restartButton">TRY AGAIN</button>`;document.getElementById("restartButton").onclick=()=>location.reload()}
 function damagePlayer(a){if(invulnerable>0||gameEnded||activePowerup==="shield")return;health-=a;invulnerable=.7;updateHUD();sound(90,.2,"sawtooth");if(health<=0){health=0;updateHUD();saveGame();finishGame(false)}}
 
 /* Controls */
 window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();shooting=true}if(e.key.toLowerCase()==="p"&&running&&!gameEnded){paused=!paused;showMessage(paused?"PAUSED":"RESUMED")}if(e.key.toLowerCase()==="e")rescuing=true;if(e.key==="Shift"&&dashTime<=0)dashTime=.25;if(["1","2","3","4","5","6"].includes(e.key)&&running&&!paused)selectWeapon(Number(e.key)-1)});
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==="e")rescuing=false;if(e.code==="Space")shooting=false});
-window.addEventListener("mousedown",e=>{if(e.button===0&&running&&!paused)shooting=true});window.addEventListener("mouseup",e=>{if(e.button===0)shooting=false});window.addEventListener("blur",()=>{shooting=false;resetJoystick()});
+window.addEventListener("mousedown",e=>{if(e.button===0&&running&&!paused)shooting=true});window.addEventListener("mouseup",e=>{if(e.button===0)shooting=false});window.addEventListener("blur",()=>{shooting=false;rescuing=false});
 const startButton=document.getElementById("startButton"),continueButton=document.getElementById("continueButton");
 const savedAtLoad=readSave();
 if(savedAtLoad){const savedMission=savedAtLoad.version===2&&Number(savedAtLoad.mission)===10?15:savedAtLoad.mission;continueButton.classList.remove("hidden");document.getElementById("saveNotice").textContent="Saved progress found — Mission "+savedMission+"."}
 startButton.addEventListener("click",beginNewGame);
-startButton.addEventListener("touchend",function(e){e.preventDefault();beginNewGame();},{passive:false});
 continueButton.onclick=()=>{
   const data=readSave();
   if(!restoreGame(data)){clearSave();continueButton.classList.add("hidden");return}
@@ -465,7 +388,7 @@ continueButton.onclick=()=>{
 setInterval(()=>{if(running&&!paused&&!gameEnded)saveGame()},5000);
 window.addEventListener("beforeunload",()=>{if(running&&!gameEnded&&dialogueBox.style.display!=="block")saveGame()});
 const moveDirection=new THREE.Vector3();
-function movePlayer(dt){let x=mobileMove.x,z=mobileMove.y;if(keys.w||keys.arrowup)z-=1;if(keys.s||keys.arrowdown)z+=1;if(keys.a||keys.arrowleft)x-=1;if(keys.d||keys.arrowright)x+=1;moveDirection.set(x,0,z);if(moveDirection.length()>0){moveDirection.normalize();player.position.addScaledVector(moveDirection,(dashTime>0?19:8)*dt);player.rotation.y=Math.atan2(moveDirection.x,-moveDirection.z);playAnimation(dashTime>0?"Run":"Walk")}else playAnimation("Idle");if(dashTime>0)dashTime-=dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39)}
+function movePlayer(dt){let x=0,z=0;if(keys.w||keys.arrowup)z-=1;if(keys.s||keys.arrowdown)z+=1;if(keys.a||keys.arrowleft)x-=1;if(keys.d||keys.arrowright)x+=1;moveDirection.set(x,0,z);if(moveDirection.length()>0){moveDirection.normalize();player.position.addScaledVector(moveDirection,(dashTime>0?19:8)*dt);player.rotation.y=Math.atan2(moveDirection.x,-moveDirection.z);playAnimation(dashTime>0?"Run":"Walk")}else playAnimation("Idle");if(dashTime>0)dashTime-=dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39)}
 function updateEnemies(dt){for(let e of [...enemies]){let p=e.group.position;e.walkTime+=dt*(e.speed*2);let swing=Math.sin(e.walkTime)*.35;e.legs[0].rotation.x=swing;e.legs[1].rotation.x=-swing;e.arms[0].rotation.x=-swing*.7;e.arms[1].rotation.x=swing*.7;e.core.scale.setScalar(1+Math.sin(clock.elapsedTime*5)*.12);let dir=player.position.clone().sub(p);dir.y=0;let d=dir.length();if(d>.01){dir.normalize();e.group.rotation.y=Math.atan2(dir.x,dir.z);if(d>4)p.addScaledVector(dir,e.speed*dt)}e.shootTimer-=dt;if(e.shootTimer<=0&&d<30){e.shootTimer=e.boss?1.1:2.2;let origin=p.clone();origin.y=1.1*(e.boss?2.4:1);let aim=player.position.clone();aim.y=1.1;createBullet(origin,aim.sub(origin).normalize(),true)}if(d<1.6)damagePlayer(e.boss?18:8)}}
 function updateBullets(dt){for(let b of [...bullets]){b.life-=dt;b.mesh.position.addScaledVector(b.velocity,dt);let hit=false;for(let e of [...enemies]){let t=e.group.position.clone();t.y+=e.boss?2:1;if(b.mesh.position.distanceTo(t)<(e.boss?3:1.2)){damageEnemy(e,b.damage);explosion(b.mesh.position);hit=true;break}}if(b.life<=0||hit){scene.remove(b.mesh);bullets.splice(bullets.indexOf(b),1)}}for(let b of [...enemyBullets]){b.life-=dt;b.mesh.position.addScaledVector(b.velocity,dt);let t=player.position.clone();t.y+=1;if(b.mesh.position.distanceTo(t)<1.2){damagePlayer(b.damage);b.life=0}if(b.life<=0){scene.remove(b.mesh);enemyBullets.splice(enemyBullets.indexOf(b),1)}}}
 function updateTracers(dt){for(const t of [...tracers]){t.life-=dt;t.mesh.position.addScaledVector(t.velocity,dt);if(t.life<=0){scene.remove(t.mesh);tracers.splice(tracers.indexOf(t),1)}}}
