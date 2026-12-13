@@ -162,7 +162,7 @@ function nextWeapon(){selectWeapon(weaponIndex+1);}
 buildPlayerGun();
 // Virtual joystick state and touch-button controls for phones/tablets.
 const mobileMove={x:0,y:0};let joystickPointer=null,shootPointer=null;
-const joystickBase=document.getElementById("joystickBase"),joystickKnob=document.getElementById("joystickKnob"),shootBtn=document.getElementById("shootBtn"),dashBtn=document.getElementById("dashBtn"),pauseBtn=document.getElementById("pauseBtn"),rescueBtn=document.getElementById("rescueBtn"),fullscreenBtn=document.getElementById("fullscreenBtn");
+const joystickBase=document.getElementById("joystickBase"),joystickKnob=document.getElementById("joystickKnob"),shootBtn=document.getElementById("shootBtn"),weaponBtn=document.getElementById("weaponBtn"),dashBtn=document.getElementById("dashBtn"),pauseBtn=document.getElementById("pauseBtn"),rescueBtn=document.getElementById("rescueBtn"),fullscreenBtn=document.getElementById("fullscreenBtn");
 let rescuing=false,rescueTarget=null,rescueProgress=0,rescuedCount=0,rescueRequired=3;const civilians=[];
 function resetJoystick(){mobileMove.x=0;mobileMove.y=0;joystickPointer=null;joystickKnob.style.transform="translate(-50%,-50%)"}
 joystickBase.addEventListener("pointerdown",e=>{if(!running||paused||gameEnded)return;e.preventDefault();joystickPointer=e.pointerId;joystickBase.setPointerCapture(e.pointerId);updateJoystick(e)});
@@ -173,6 +173,7 @@ joystickBase.addEventListener("pointerup",releaseJoystick);joystickBase.addEvent
 shootBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(!running||paused||gameEnded)return;shootPointer=e.pointerId;shootBtn.setPointerCapture(e.pointerId);shooting=true});
 function releaseShoot(e){if(e.pointerId===shootPointer){shootPointer=null;shooting=false}}
 shootBtn.addEventListener("pointerup",releaseShoot);shootBtn.addEventListener("pointercancel",releaseShoot);shootBtn.addEventListener("lostpointercapture",()=>{shootPointer=null;shooting=false});
+weaponBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded)nextWeapon()});
 dashBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded&&dashTime<=0)dashTime=.25});
 pauseBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!gameEnded){paused=!paused;shooting=false;showMessage(paused?"PAUSED":"RESUMED");pauseBtn.textContent=paused?"RESUME":"PAUSE"}});
 rescueBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded){rescueBtn.setPointerCapture(e.pointerId);rescuing=true}});
