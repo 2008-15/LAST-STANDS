@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PROJECT: LAST STAND</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050817"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon.svg"><title>PROJECT: LAST STAND</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}body{overflow:hidden;background:#050817;color:white;font-family:Arial}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}.panel{background:#071329df;border:1px solid #00dfff88;padding:12px 15px;border-radius:9px}
@@ -20,9 +20,9 @@
 @media(max-width:600px){.topbar{top:7px;left:7px;right:7px}.panel{padding:8px}.bar{width:110px}.logo{font-size:13px}#bottomInfo{font-size:9px}}
 /* Mobile touch controls */
 #mobileControls{display:none;position:fixed;inset:0;z-index:10;pointer-events:none;touch-action:none}
-#joystickBase{position:absolute;left:22px;bottom:24px;width:132px;height:132px;border:2px solid #00dfff99;border-radius:50%;background:#07132999;pointer-events:auto;touch-action:none;box-shadow:0 0 18px #00cfff33}
+#joystickBase{position:absolute;left:calc(env(safe-area-inset-left,0px) + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:132px;height:132px;border:2px solid #00dfff99;border-radius:50%;background:#07132999;pointer-events:auto;touch-action:none;box-shadow:0 0 18px #00cfff33}
 #joystickKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(135deg,#00dfff,#6555ff);border:2px solid #d9faff;box-shadow:0 0 15px #00dfff88}
-#actionButtons{position:absolute;right:18px;bottom:27px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:auto}
+#actionButtons{position:absolute;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 27px);display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:auto}
 .mobileBtn{min-width:76px;min-height:58px;padding:10px 14px;margin:0;border:2px solid #00dfffaa;border-radius:14px;background:#071329dd;color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;touch-action:none;user-select:none;-webkit-user-select:none}
 #shootBtn{min-width:92px;min-height:74px;background:linear-gradient(135deg,#e52d55dd,#8b173ddd)}
 #rescueBtn{background:linear-gradient(135deg,#18a96bdd,#087c67dd);display:none}
@@ -32,11 +32,24 @@
 #weaponName{font-size:13px;font-weight:900;color:#00eaff;letter-spacing:2px}
 #weaponHint{font-size:9px;color:#a9c4df;margin-top:4px}
 #weaponBtn{background:linear-gradient(135deg,#6b4cffdd,#087da9dd);min-width:92px;min-height:48px}
-#fullscreenBtn{display:none;position:fixed;top:92px;right:8px;z-index:21;min-width:84px;min-height:42px;padding:8px;margin:0;font-size:9px;letter-spacing:1px;pointer-events:auto}
+#fullscreenBtn{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:21;min-width:84px;min-height:42px;padding:8px;margin:0;font-size:9px;letter-spacing:1px;pointer-events:auto}
 @media(max-width:700px){#weaponPanel{bottom:165px;min-width:145px;padding:6px 9px}#weaponHint{display:none}}
 @media(max-width:380px){#weaponPanel{bottom:145px}}
 @media (pointer:coarse),(max-width:700px){#mobileControls{display:block}#fullscreenBtn{display:block}#bottomInfo{display:none}#missionObjective{top:105px;left:7px;max-width:190px;font-size:10px}}
-@media(max-width:380px){#joystickBase{width:112px;height:112px;left:12px;bottom:18px}#joystickKnob{width:48px;height:48px}#actionButtons{right:10px;bottom:20px;gap:8px}.mobileBtn{min-width:68px;min-height:52px}#shootBtn{min-width:82px;min-height:66px}}
+@media(max-width:380px){#joystickBase{width:112px;height:112px;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}#joystickKnob{width:48px;height:48px}#actionButtons{right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);gap:8px}.mobileBtn{min-width:68px;min-height:52px}#shootBtn{min-width:82px;min-height:66px}}
+@media(orientation:landscape) and (max-height:500px){
+ #joystickBase{width:104px;height:104px;left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+ #joystickKnob{width:46px;height:46px}
+ #actionButtons{right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);flex-direction:row;align-items:flex-end;gap:6px}
+ .mobileBtn{min-width:52px;min-height:44px;padding:8px;font-size:10px}
+ #shootBtn{min-width:62px;min-height:54px}
+ #weaponPanel{bottom:calc(env(safe-area-inset-bottom,0px) + 12px);min-width:120px;padding:5px 8px}
+ #fullscreenBtn{top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;right:auto;transform:translateX(-50%)}
+ #missionObjective{top:calc(env(safe-area-inset-top,0px) + 112px);max-width:180px}
+ #bossBox{top:calc(env(safe-area-inset-top,0px) + 72px)}
+ #dialogueBox{bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(70%,650px);padding:10px 12px}
+ #dialogueText{font-size:12px;min-height:36px}
+}
 </style></head><body>
 <div id="hud"><div class="topbar"><div class="panel"><div class="logo">LAST STAND</div><div class="small">HUMANITY'S FINAL DEFENCE</div><div class="stat">HEALTH</div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
 <div class="panel" style="text-align:right"><div class="stat">MISSION: <span id="mission">1</span>/10</div><div class="stat">SCORE: <span id="score">0</span></div><div class="stat">ENEMIES: <span id="enemies">0</span></div></div></div>
@@ -149,9 +162,30 @@ dashBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!pause
 pauseBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!gameEnded){paused=!paused;shooting=false;showMessage(paused?"PAUSED":"RESUMED");pauseBtn.textContent=paused?"RESUME":"PAUSE"}});
 rescueBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded){rescueBtn.setPointerCapture(e.pointerId);rescuing=true}});
 rescueBtn.addEventListener("pointerup",()=>rescuing=false);rescueBtn.addEventListener("pointercancel",()=>rescuing=false);rescueBtn.addEventListener("lostpointercapture",()=>rescuing=false);
-async function toggleFullscreen(){if(document.fullscreenElement){try{await document.exitFullscreen()}catch(error){console.warn("Could not exit fullscreen.",error);showMessage("Use your browser controls to exit full screen.")}return}if(!document.documentElement.requestFullscreen){fullscreenBtn.textContent="ROTATE PHONE";fullscreenBtn.title="Rotate your phone to landscape for the best view.";return}try{await document.documentElement.requestFullscreen()}catch(error){console.warn("Could not enter fullscreen.",error);fullscreenBtn.textContent="ROTATE PHONE";fullscreenBtn.title="Rotate your phone to landscape for the best view.";return}if(typeof screen.orientation?.lock==="function"){try{await screen.orientation.lock("landscape")}catch(error){console.warn("Could not lock landscape orientation.",error);fullscreenBtn.title="Rotate your phone to landscape for the best view."}}}
+let deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;fullscreenBtn.textContent="INSTALL APP"});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;fullscreenBtn.textContent="APP MODE"});
+async function toggleFullscreen(){
+ if(document.fullscreenElement){try{await document.exitFullscreen()}catch(error){console.warn("Could not exit fullscreen.",error);showMessage("Use your browser controls to exit full screen.")}return}
+ if(!document.documentElement.requestFullscreen){
+  if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;return}
+  fullscreenBtn.textContent="HOME SCREEN";
+  fullscreenBtn.title="Use your browser's Share or menu button, then choose Add to Home Screen for app-style full screen.";
+  showMessage("For full screen: use your browser menu and choose Add to Home Screen.");
+  return
+ }
+ try{await document.documentElement.requestFullscreen()}catch(error){
+  console.warn("Could not enter fullscreen.",error);
+  fullscreenBtn.textContent="HOME SCREEN";
+  fullscreenBtn.title="Use your browser's Share or menu button, then choose Add to Home Screen.";
+  showMessage("Your browser blocked full screen. Add this game to your Home Screen to open it as an app.");
+  return
+ }
+ if(typeof screen.orientation?.lock==="function"){try{await screen.orientation.lock("landscape")}catch(error){console.warn("Could not lock landscape orientation.",error);fullscreenBtn.title="Rotate your phone to landscape for the best view."}}
+}
 fullscreenBtn.addEventListener("click",e=>{e.preventDefault();toggleFullscreen()});
 document.addEventListener("fullscreenchange",()=>{fullscreenBtn.textContent=document.fullscreenElement?"EXIT FULL":"FULL SCREEN"});
+if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(error=>console.warn("Could not register the offline app worker.",error)));
 window.addEventListener("contextmenu",e=>{if(e.target.closest("#mobileControls"))e.preventDefault()});
 const healthFill=document.getElementById("healthFill"),scoreText=document.getElementById("score"),missionText=document.getElementById("mission"),enemyText=document.getElementById("enemies"),message=document.getElementById("message"),bossBox=document.getElementById("bossBox"),bossFill=document.getElementById("bossFill"),overlay=document.getElementById("overlay"),overlayContent=document.getElementById("overlayContent");
 const missions=[
@@ -329,8 +363,9 @@ function shoot(){
  const gun=weapons[weaponIndex];
  fireCooldown=gun.rate;
  muzzlePosition.set(0,.015,-weaponBodyLengths[weaponIndex]*.78-weaponBarrelLengths[weaponIndex]/2);
+ playerGun.updateWorldMatrix(true,false);
  const origin=playerGun.localToWorld(muzzlePosition);
- const base=new THREE.Vector3(Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y)).normalize();
+ const base=new THREE.Vector3(0,0,-1).transformDirection(playerGun.matrixWorld);
  for(let i=0;i<gun.pellets;i++){
   const angle=(Math.random()-.5)*gun.spread;
   const dir=base.clone().applyAxisAngle(new THREE.Vector3(0,1,0),angle);

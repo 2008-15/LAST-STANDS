@@ -31,6 +31,8 @@ jobs:
           mkdir _site
           cp "Index..html" _site/index.html
           cp -R vendor _site/vendor
+          cp manifest.webmanifest service-worker.js _site/
+          cp -R icons _site/icons
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v4
         with:

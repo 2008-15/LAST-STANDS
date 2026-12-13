@@ -1,0 +1,19 @@
+{
+  "name": "Project: Last Stand",
+  "short_name": "Last Stand",
+  "description": "Survive ten missions across a machine-controlled city.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050817",
+  "theme_color": "#050817",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
