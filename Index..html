@@ -82,6 +82,7 @@ const weapons=[
 ];
 let weaponIndex=0;
 let playerGun=null;
+const weaponBodyLengths=[.42,.78,.7,1.05],weaponBarrelLengths=[.22,.42,.3,.62],muzzlePosition=new THREE.Vector3();
 const gunRestQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
 const handWorldQuaternion=new THREE.Quaternion(),playerWorldQuaternion=new THREE.Quaternion(),gunAimQuaternion=new THREE.Quaternion();
 const weaponNameEl=document.getElementById("weaponName");
@@ -90,13 +91,13 @@ function buildPlayerGun(){
  playerGun=new THREE.Group();
  const metalGun=new THREE.MeshStandardMaterial({color:0x26354d,metalness:.8,roughness:.3});
  const trimGun=new THREE.MeshStandardMaterial({color:weapons[weaponIndex].color,emissive:weapons[weaponIndex].color,emissiveIntensity:.65,metalness:.4});
- const bodyLength=[.42,.78,.7,1.05][weaponIndex];
+ const bodyLength=weaponBodyLengths[weaponIndex];
  const bodyWidth=[.16,.16,.25,.14][weaponIndex];
  const bodyHeight=[.16,.18,.22,.16][weaponIndex];
  const body=new THREE.Mesh(new THREE.BoxGeometry(bodyWidth,bodyHeight,bodyLength),metalGun);
  body.position.z=-bodyLength*.35;
  playerGun.add(body);
- const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,[.22,.42,.3,.62][weaponIndex],8),trimGun);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,weaponBarrelLengths[weaponIndex],8),trimGun);
  barrel.rotation.x=Math.PI/2;
  barrel.position.set(0,.015,-bodyLength*.78);
  playerGun.add(barrel);
@@ -320,7 +321,8 @@ function shoot(){
  shootingPose=1;
  const gun=weapons[weaponIndex];
  fireCooldown=gun.rate;
- const origin=player.position.clone();origin.y=1.4;
+ muzzlePosition.set(0,.015,-weaponBodyLengths[weaponIndex]*.78-weaponBarrelLengths[weaponIndex]/2);
+ const origin=playerGun.localToWorld(muzzlePosition);
  const base=new THREE.Vector3(Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y)).normalize();
  for(let i=0;i<gun.pellets;i++){
   const angle=(Math.random()-.5)*gun.spread;
