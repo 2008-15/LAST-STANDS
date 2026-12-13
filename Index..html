@@ -32,9 +32,10 @@
 #weaponName{font-size:13px;font-weight:900;color:#00eaff;letter-spacing:2px}
 #weaponHint{font-size:9px;color:#a9c4df;margin-top:4px}
 #weaponBtn{background:linear-gradient(135deg,#6b4cffdd,#087da9dd);min-width:92px;min-height:48px}
+#fullscreenBtn{display:none;position:fixed;top:92px;right:8px;z-index:21;min-width:84px;min-height:42px;padding:8px;margin:0;font-size:9px;letter-spacing:1px;pointer-events:auto}
 @media(max-width:700px){#weaponPanel{bottom:165px;min-width:145px;padding:6px 9px}#weaponHint{display:none}}
 @media(max-width:380px){#weaponPanel{bottom:145px}}
-@media (pointer:coarse),(max-width:700px){#mobileControls{display:block}#bottomInfo{display:none}#missionObjective{top:105px;left:7px;max-width:190px;font-size:10px}}
+@media (pointer:coarse),(max-width:700px){#mobileControls{display:block}#fullscreenBtn{display:block}#bottomInfo{display:none}#missionObjective{top:105px;left:7px;max-width:190px;font-size:10px}}
 @media(max-width:380px){#joystickBase{width:112px;height:112px;left:12px;bottom:18px}#joystickKnob{width:48px;height:48px}#actionButtons{right:10px;bottom:20px;gap:8px}.mobileBtn{min-width:68px;min-height:52px}#shootBtn{min-width:82px;min-height:66px}}
 </style></head><body>
 <div id="hud"><div class="topbar"><div class="panel"><div class="logo">LAST STAND</div><div class="small">HUMANITY'S FINAL DEFENCE</div><div class="stat">HEALTH</div><div class="bar"><div id="healthFill" class="fill"></div></div></div>
@@ -45,6 +46,7 @@
  <div id="joystickBase" aria-label="Move joystick"><div id="joystickKnob"></div></div>
  <div id="actionButtons"><button type="button" class="mobileBtn" id="pauseBtn">PAUSE</button><button type="button" class="mobileBtn" id="weaponBtn">NEXT GUN</button><button type="button" class="mobileBtn" id="rescueBtn">RESCUE</button><button type="button" class="mobileBtn" id="dashBtn">DASH</button><button type="button" class="mobileBtn" id="shootBtn">SHOOT</button></div>
 </div>
+<button type="button" class="mobileBtn" id="fullscreenBtn">FULL SCREEN</button>
 <div id="dialogueBox"><div id="dialogueSpeaker">DARIUS</div><div id="dialogueText"></div><button id="dialogueNext">CONTINUE</button></div>
 <div id="overlay"><div id="overlayContent"><h1>LAST STAND</h1><h2>PROJECT: SURVIVAL</h2><p>The city has fallen.<br>Machines control the streets.<br>You are humanity's final defence.</p><p>Complete ten missions across the city.<br>Survive the waves and defeat the TITAN.</p><p><b>WASD</b> — Move<br><b>CLICK / SPACE</b> — Shoot<br><b>1–4</b> — Change weapon<br><b>SHIFT</b> — Dash<br><b>P</b> — Pause<br><b>PHONE</b> — Use the joystick and touch buttons</p><button id="startButton">START NEW GAME</button><button id="continueButton" class="hidden">CONTINUE SAVED GAME</button><p id="saveNotice" class="small"></p></div></div>
 <script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script>
@@ -132,7 +134,7 @@ function nextWeapon(){selectWeapon(weaponIndex+1);}
 buildPlayerGun();
 // Virtual joystick state and touch-button controls for phones/tablets.
 const mobileMove={x:0,y:0};let joystickPointer=null,shootPointer=null;
-const joystickBase=document.getElementById("joystickBase"),joystickKnob=document.getElementById("joystickKnob"),shootBtn=document.getElementById("shootBtn"),dashBtn=document.getElementById("dashBtn"),pauseBtn=document.getElementById("pauseBtn"),rescueBtn=document.getElementById("rescueBtn");
+const joystickBase=document.getElementById("joystickBase"),joystickKnob=document.getElementById("joystickKnob"),shootBtn=document.getElementById("shootBtn"),dashBtn=document.getElementById("dashBtn"),pauseBtn=document.getElementById("pauseBtn"),rescueBtn=document.getElementById("rescueBtn"),fullscreenBtn=document.getElementById("fullscreenBtn");
 let rescuing=false,rescueTarget=null,rescueProgress=0,rescuedCount=0,rescueRequired=3;const civilians=[];
 function resetJoystick(){mobileMove.x=0;mobileMove.y=0;joystickPointer=null;joystickKnob.style.transform="translate(-50%,-50%)"}
 joystickBase.addEventListener("pointerdown",e=>{if(!running||paused||gameEnded)return;e.preventDefault();joystickPointer=e.pointerId;joystickBase.setPointerCapture(e.pointerId);updateJoystick(e)});
@@ -140,13 +142,16 @@ joystickBase.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer
 function updateJoystick(e){const r=joystickBase.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}mobileMove.x=dx/max;mobileMove.y=dy/max;joystickKnob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`}
 function releaseJoystick(e){if(e.pointerId===joystickPointer)resetJoystick()}
 joystickBase.addEventListener("pointerup",releaseJoystick);joystickBase.addEventListener("pointercancel",releaseJoystick);joystickBase.addEventListener("lostpointercapture",()=>{if(joystickPointer!==null)resetJoystick()});
-shootBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(!running||paused||gameEnded)return;shootPointer=e.pointerId;shootBtn.setPointerCapture(e.pointerId);shooting=true;shoot()});
+shootBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(!running||paused||gameEnded)return;shootPointer=e.pointerId;shootBtn.setPointerCapture(e.pointerId);shooting=true});
 function releaseShoot(e){if(e.pointerId===shootPointer){shootPointer=null;shooting=false}}
 shootBtn.addEventListener("pointerup",releaseShoot);shootBtn.addEventListener("pointercancel",releaseShoot);shootBtn.addEventListener("lostpointercapture",()=>{shootPointer=null;shooting=false});
 dashBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded&&dashTime<=0)dashTime=.25});
 pauseBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!gameEnded){paused=!paused;shooting=false;showMessage(paused?"PAUSED":"RESUMED");pauseBtn.textContent=paused?"RESUME":"PAUSE"}});
 rescueBtn.addEventListener("pointerdown",e=>{e.preventDefault();if(running&&!paused&&!gameEnded){rescueBtn.setPointerCapture(e.pointerId);rescuing=true}});
 rescueBtn.addEventListener("pointerup",()=>rescuing=false);rescueBtn.addEventListener("pointercancel",()=>rescuing=false);rescueBtn.addEventListener("lostpointercapture",()=>rescuing=false);
+async function toggleFullscreen(){if(document.fullscreenElement){try{await document.exitFullscreen()}catch(error){console.warn("Could not exit fullscreen.",error);showMessage("Use your browser controls to exit full screen.")}return}if(!document.documentElement.requestFullscreen){fullscreenBtn.textContent="ROTATE PHONE";fullscreenBtn.title="Rotate your phone to landscape for the best view.";return}try{await document.documentElement.requestFullscreen()}catch(error){console.warn("Could not enter fullscreen.",error);fullscreenBtn.textContent="ROTATE PHONE";fullscreenBtn.title="Rotate your phone to landscape for the best view.";return}if(typeof screen.orientation?.lock==="function"){try{await screen.orientation.lock("landscape")}catch(error){console.warn("Could not lock landscape orientation.",error);fullscreenBtn.title="Rotate your phone to landscape for the best view."}}}
+fullscreenBtn.addEventListener("click",e=>{e.preventDefault();toggleFullscreen()});
+document.addEventListener("fullscreenchange",()=>{fullscreenBtn.textContent=document.fullscreenElement?"EXIT FULL":"FULL SCREEN"});
 window.addEventListener("contextmenu",e=>{if(e.target.closest("#mobileControls"))e.preventDefault()});
 const healthFill=document.getElementById("healthFill"),scoreText=document.getElementById("score"),missionText=document.getElementById("mission"),enemyText=document.getElementById("enemies"),message=document.getElementById("message"),bossBox=document.getElementById("bossBox"),bossFill=document.getElementById("bossFill"),overlay=document.getElementById("overlay"),overlayContent=document.getElementById("overlayContent");
 const missions=[
@@ -312,7 +317,9 @@ function spawnBoss(){let e=createRobot(0,-24,true);if(mission===10){e.hp=e.maxHp
 /* Player fire is locked to facing direction: horizontal, no auto-aim */
 function createBullet(pos,dir,enemy=false,damage=1,color=0x00eaff,speed=null){
 let mesh=new THREE.Mesh(new THREE.SphereGeometry(enemy?.16:.13,8,8),enemy?red:new THREE.MeshBasicMaterial({color}));
-mesh.position.copy(pos);scene.add(mesh);
+mesh.position.copy(pos);
+if(!enemy){mesh.scale.set(.8,.8,2.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);mesh.position.addScaledVector(dir,.325)}
+scene.add(mesh);
 const bulletSpeed=enemy?13:(speed||38);
 (enemy?enemyBullets:bullets).push({mesh,velocity:dir.clone().multiplyScalar(bulletSpeed),life:2.5,damage});
 }
@@ -383,7 +390,7 @@ function updatePickups(dt){for(let p of [...pickups]){p.rotation.y+=dt*2;p.posit
 function updateCamera(dt){let desired=player.position.clone().add(new THREE.Vector3(0,6,10));camera.position.lerp(desired,Math.min(1,dt*5));let look=player.position.clone();look.y+=1.5;camera.lookAt(look)}
 const shootingAxis=new THREE.Vector3(1,0,0),rightArmShotOffset=new THREE.Quaternion(),rightForeArmShotOffset=new THREE.Quaternion(),palmWorldPosition=new THREE.Vector3(),palmMiddlePosition=new THREE.Vector3(),palmLocalPosition=new THREE.Vector3(),gripOffset=new THREE.Vector3();
 function applyShootingPose(dt){shootingPose=shooting?1:Math.max(0,shootingPose-dt*3.5);if(!playerRightArm||!playerRightForeArm||!playerRightHand||!playerRightIndexBase||!playerRightMiddleBase||!playerGun)return;rightArmShotOffset.setFromAxisAngle(shootingAxis,1.15*shootingPose);rightForeArmShotOffset.setFromAxisAngle(shootingAxis,.75*shootingPose);playerRightArm.quaternion.multiply(rightArmShotOffset);playerRightForeArm.quaternion.multiply(rightForeArmShotOffset);playerRightHand.getWorldQuaternion(handWorldQuaternion).invert();player.getWorldQuaternion(playerWorldQuaternion);gunAimQuaternion.multiplyQuaternions(handWorldQuaternion,playerWorldQuaternion);playerGun.quaternion.slerpQuaternions(gunRestQuaternion,gunAimQuaternion,shootingPose);playerRightIndexBase.getWorldPosition(palmWorldPosition);palmWorldPosition.add(playerRightMiddleBase.getWorldPosition(palmMiddlePosition)).multiplyScalar(.5);playerRightHand.worldToLocal(palmLocalPosition.copy(palmWorldPosition));gripOffset.copy(playerGun.children[2].position).multiply(playerGun.scale).applyQuaternion(playerGun.quaternion);playerGun.position.copy(palmLocalPosition.sub(gripOffset))}
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(mixer)mixer.update(dt);applyShootingPose(dt);if(running&&!paused&&!gameEnded){if(fireCooldown>0)fireCooldown-=dt;if(invulnerable>0)invulnerable-=dt;movePlayer(dt);if(shooting)shoot();updateEnemies(dt);updateBullets(dt);updatePickups(dt);updateCamera(dt);const currentMission=missions[mission-1];if(currentMission.type==="rescue")updateRescue(dt);
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(mixer)mixer.update(dt);applyShootingPose(dt);if(running&&!paused&&!gameEnded){if(fireCooldown>0)fireCooldown-=dt;if(invulnerable>0)invulnerable-=dt;movePlayer(dt);updateEnemies(dt);updateBullets(dt);if(shooting)shoot();updatePickups(dt);updateCamera(dt);const currentMission=missions[mission-1];if(currentMission.type==="rescue")updateRescue(dt);
  if(currentMission.type==="survive"){
    missionTime=Math.max(0,missionTime-dt);missionSpawnClock-=dt;
    document.getElementById("missionObjective").textContent="OBJECTIVE: Survive "+Math.ceil(missionTime)+" seconds";
